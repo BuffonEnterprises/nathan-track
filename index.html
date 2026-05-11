@@ -1,0 +1,3308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="description" content="Nathan Track · Sistema de rastreamento ao vivo da Expresso Nathan">
+<title>Nathan Track · Expresso Nathan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ════════════════════════════════════════════════════════════════════
+   DESIGN SYSTEM · Nathan Track
+   Tokens · Atomic · Semantic
+   ════════════════════════════════════════════════════════════════════ */
+:root{
+  /* ─── Brand Primitives ─── */
+  --nathan-red-900:#7D0D17;
+  --nathan-red-800:#A8101C;
+  --nathan-red:#D81E2C;
+  --nathan-red-light:#FF3D4A;
+  --nathan-red-glow:rgba(216,30,44,.32);
+  --nathan-silver:#F5F5F7;
+  --nathan-silver-2:#D1D5DB;
+  --nathan-graphite:#1A1A1D;
+
+  /* ─── Surface · Tonal Scale ─── */
+  --bg:#0A0A0B;
+  --bg-elev-1:#0F0F11;
+  --bg-elev-2:#15151A;
+  --surf-1:rgba(255,255,255,.025);
+  --surf-2:rgba(255,255,255,.04);
+  --surf-3:rgba(255,255,255,.07);
+  --surf-4:rgba(255,255,255,.11);
+
+  /* ─── Rules ─── */
+  --rule:rgba(255,255,255,.06);
+  --rule-2:rgba(255,255,255,.1);
+  --rule-3:rgba(255,255,255,.16);
+
+  /* ─── Text · Opacity Scale ─── */
+  --t-0:#FFFFFF;
+  --t-1:rgba(255,255,255,.92);
+  --t-2:rgba(255,255,255,.6);
+  --t-3:rgba(255,255,255,.38);
+  --t-4:rgba(255,255,255,.18);
+
+  /* ─── Semantic ─── */
+  --ok:#22C55E;
+  --ok-glow:rgba(34,197,94,.28);
+  --warn:#F59E0B;
+  --info:#3B82F6;
+  --cold:#0EA5E9;
+  --cold-glow:rgba(14,165,233,.28);
+
+  /* ─── Type ─── */
+  --f-sans:'Inter',system-ui,-apple-system,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,monospace;
+
+  /* ─── Motion ─── */
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+
+  /* ─── Spacing ─── */
+  --radius-sm:8px;
+  --radius:12px;
+  --radius-lg:16px;
+  --radius-xl:20px;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+
+body{
+  background:var(--bg);
+  color:var(--t-1);
+  font-family:var(--f-sans);
+  line-height:1.5;
+  min-height:100vh;
+  min-height:100dvh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+  font-feature-settings:'ss01','cv11','tnum';
+  letter-spacing:-.005em;
+  position:relative;
+}
+
+button{font-family:inherit;cursor:pointer}
+a{text-decoration:none;color:inherit}
+
+/* ════════════════════════════════════════════════════════════════════
+   ATMOSPHERIC LAYERS · Background composition
+   ════════════════════════════════════════════════════════════════════ */
+.atmosphere{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+
+.atm-glow{position:absolute;border-radius:50%;filter:blur(120px);mix-blend-mode:screen;will-change:transform}
+.atm-glow.a{width:640px;height:640px;background:radial-gradient(circle,rgba(216,30,44,.32),transparent 70%);top:-240px;right:-180px;animation:atm-a 36s var(--ease-out) infinite}
+.atm-glow.b{width:480px;height:480px;background:radial-gradient(circle,rgba(14,165,233,.16),transparent 70%);bottom:-120px;left:-100px;animation:atm-b 42s var(--ease-out) infinite}
+
+@keyframes atm-a{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-80px,60px,0) scale(1.08)}}
+@keyframes atm-b{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(60px,-50px,0) scale(.92)}}
+
+.atm-grid{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 70% 60% at center,#000,transparent 90%);
+  -webkit-mask-image:radial-gradient(ellipse 70% 60% at center,#000,transparent 90%)}
+
+/* ════════════════════════════════════════════════════════════════════
+   LAYOUT · Container
+   ════════════════════════════════════════════════════════════════════ */
+.app{
+  max-width:1440px;
+  margin:0 auto;
+  padding:16px;
+  position:relative;
+  z-index:5;
+}
+
+@media(min-width:768px){.app{padding:20px}}
+
+/* ════════════════════════════════════════════════════════════════════
+   COMPONENT · Navigation
+   ════════════════════════════════════════════════════════════════════ */
+.nav{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+  padding:12px 18px;
+  margin-bottom:14px;
+  background:rgba(10,10,11,.72);
+  border:1px solid var(--rule);
+  border-radius:var(--radius-lg);
+  backdrop-filter:blur(24px) saturate(160%);
+  -webkit-backdrop-filter:blur(24px) saturate(160%);
+  position:sticky;
+  top:12px;
+  z-index:50;
+  box-shadow:0 4px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.03);
+}
+
+.brand{display:flex;align-items:center;gap:12px;flex-shrink:0;min-width:0}
+
+.brand-mark{
+  width:42px;height:42px;
+  border-radius:11px;
+  background:linear-gradient(180deg,var(--nathan-silver) 0%,var(--nathan-silver-2) 100%);
+  display:grid;
+  place-items:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 2px rgba(0,0,0,.08);
+  position:relative;
+  overflow:hidden;
+  flex-shrink:0;
+}
+.brand-mark::after{
+  content:'';position:absolute;left:0;right:0;bottom:6px;height:2.5px;
+  background:var(--nathan-red);
+}
+.brand-mark svg{width:24px;height:18px;position:relative;z-index:1}
+
+.brand-text{display:flex;flex-direction:column;line-height:1;min-width:0}
+.brand-name{
+  display:flex;align-items:baseline;gap:6px;
+  font-size:14px;font-weight:800;
+  letter-spacing:-.005em;
+  color:var(--t-0);
+}
+.brand-name em{
+  font-family:var(--f-mono);
+  font-style:normal;font-weight:500;
+  font-size:9.5px;
+  color:var(--nathan-red-light);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  padding:2px 5px;
+  border-radius:4px;
+  background:rgba(216,30,44,.1);
+  border:1px solid rgba(216,30,44,.2);
+}
+.brand-sub{
+  font-family:var(--f-mono);
+  font-size:9.5px;font-weight:500;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--t-3);
+  margin-top:4px;
+}
+
+.nav-div{width:1px;height:24px;background:var(--rule)}
+@media(max-width:768px){.nav-div{display:none}}
+
+.search{
+  flex:1;
+  min-width:200px;
+  max-width:480px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:9px 13px;
+  border-radius:var(--radius);
+  background:var(--surf-1);
+  border:1px solid var(--rule);
+  font-family:var(--f-mono);
+  font-size:12px;
+  color:var(--t-2);
+  cursor:pointer;
+  transition:all .18s var(--ease-out);
+}
+.search:hover{background:var(--surf-2);border-color:var(--rule-2)}
+.search:focus-within{outline:2px solid var(--nathan-red);outline-offset:1px}
+.search svg{width:14px;height:14px;color:var(--t-3);flex-shrink:0}
+.search-text{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-text strong{color:var(--t-1);font-weight:500}
+
+.kbd{
+  display:inline-flex;align-items:center;
+  font-family:var(--f-mono);font-size:9px;font-weight:600;
+  padding:2px 6px;
+  border-radius:5px;
+  background:var(--surf-3);
+  border:1px solid var(--rule-2);
+  color:var(--t-2);
+  letter-spacing:.04em;
+  flex-shrink:0;
+}
+
+.nav-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+
+.live-pill{
+  display:flex;align-items:center;gap:7px;
+  padding:6px 12px;
+  border-radius:100px;
+  background:rgba(34,197,94,.1);
+  border:1px solid rgba(34,197,94,.3);
+  font-family:var(--f-mono);font-size:10px;font-weight:700;
+  color:var(--ok);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+}
+.dot-pulse{width:6px;height:6px;border-radius:50%;background:currentColor;animation:dotPulse 1.6s infinite}
+@keyframes dotPulse{
+  0%,100%{box-shadow:0 0 0 0 currentColor;opacity:1}
+  50%{box-shadow:0 0 0 6px transparent;opacity:.6}
+}
+
+.icon-btn{
+  position:relative;
+  width:36px;height:36px;
+  border-radius:10px;
+  background:var(--surf-1);
+  border:1px solid var(--rule);
+  display:grid;place-items:center;
+  color:var(--t-2);
+  transition:all .18s var(--ease-out);
+}
+.icon-btn:hover{background:var(--surf-3);color:var(--t-0);border-color:var(--rule-2);transform:translateY(-1px)}
+.icon-btn:focus-visible{outline:2px solid var(--nathan-red);outline-offset:2px}
+.icon-btn svg{width:15px;height:15px}
+.icon-btn .badge{
+  position:absolute;top:-3px;right:-3px;
+  min-width:16px;height:16px;padding:0 4px;
+  border-radius:8px;
+  background:var(--nathan-red);
+  border:2px solid var(--bg);
+  font-family:var(--f-mono);font-size:9px;font-weight:700;
+  color:#fff;
+  display:grid;place-items:center;
+  pointer-events:none;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   COMPONENT · Decision Bar (Smart Insights)
+   ════════════════════════════════════════════════════════════════════ */
+.decision-bar{
+  display:grid;
+  grid-template-columns:1.3fr 1fr 1fr 1fr;
+  gap:0;
+  margin-bottom:14px;
+  background:linear-gradient(135deg,rgba(216,30,44,.04),rgba(0,0,0,.3));
+  border:1px solid var(--rule);
+  border-radius:var(--radius-lg);
+  overflow:hidden;
+  position:relative;
+}
+.decision-bar::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1.5px;
+  background:linear-gradient(90deg,transparent,var(--nathan-red),transparent);
+}
+
+@media(max-width:980px){.decision-bar{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.decision-bar{grid-template-columns:1fr}}
+
+.db-cell{
+  padding:16px 18px;
+  border-right:1px solid var(--rule);
+  position:relative;
+  cursor:pointer;
+  transition:background .2s var(--ease-out);
+}
+.db-cell:hover{background:rgba(255,255,255,.015)}
+.db-cell:last-child{border-right:none}
+
+@media(max-width:980px){
+  .db-cell:nth-child(2){border-right:none}
+  .db-cell:nth-child(-n+2){border-bottom:1px solid var(--rule)}
+}
+@media(max-width:520px){
+  .db-cell{border-right:none;border-bottom:1px solid var(--rule)}
+  .db-cell:last-child{border-bottom:none}
+}
+
+.db-label{
+  display:flex;align-items:center;gap:6px;
+  font-family:var(--f-mono);font-size:9.5px;font-weight:600;
+  color:var(--t-3);
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  margin-bottom:10px;
+}
+.db-label svg{width:11px;height:11px}
+
+.db-status{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+
+.db-main{
+  font-size:21px;font-weight:700;
+  letter-spacing:-.02em;
+  color:var(--t-0);
+  line-height:1.1;
+}
+
+.tag{
+  display:inline-flex;align-items:center;gap:4px;
+  font-family:var(--f-mono);font-size:9px;font-weight:600;
+  padding:2.5px 7px;
+  border-radius:5px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.tag-ok{background:rgba(34,197,94,.1);color:var(--ok)}
+.tag-warn{background:rgba(245,158,11,.1);color:var(--warn)}
+.tag-red{background:rgba(216,30,44,.1);color:var(--nathan-red-light)}
+.tag-cold{background:rgba(14,165,233,.1);color:var(--cold)}
+.tag-info{background:rgba(59,130,246,.1);color:var(--info)}
+
+.db-desc{font-size:12px;color:var(--t-2);line-height:1.5}
+.db-desc strong{color:var(--t-1);font-weight:600}
+
+.db-action{
+  margin-top:10px;
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:var(--f-mono);font-size:10px;font-weight:600;
+  letter-spacing:.04em;
+  color:var(--nathan-red-light);
+  cursor:pointer;
+  background:none;border:none;padding:0;
+}
+.db-action:hover{color:var(--t-0)}
+.db-action svg{width:10px;height:10px;transition:transform .2s var(--ease-out)}
+.db-cell:hover .db-action svg{transform:translateX(2px)}
+
+/* ════════════════════════════════════════════════════════════════════
+   COMPONENT · Hero
+   ════════════════════════════════════════════════════════════════════ */
+.hero{
+  display:grid;
+  grid-template-columns:1fr 340px;
+  gap:0;
+  margin-bottom:14px;
+  background:linear-gradient(135deg,rgba(255,255,255,.03),rgba(255,255,255,.005));
+  border:1px solid var(--rule);
+  border-radius:var(--radius-xl);
+  overflow:hidden;
+  position:relative;
+}
+.hero::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--nathan-red),transparent);
+}
+
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+
+.hero-main{padding:28px 32px;position:relative}
+@media(max-width:600px){.hero-main{padding:22px 20px}}
+
+.hero-main::before{
+  content:'';position:absolute;top:-100px;left:-50px;width:400px;height:400px;
+  background:radial-gradient(circle,rgba(216,30,44,.06),transparent 70%);
+  pointer-events:none;
+}
+
+.hero-eyebrow{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-bottom:18px;
+}
+
+.hero-id{
+  font-family:var(--f-mono);font-size:10.5px;font-weight:500;
+  color:var(--t-3);
+  letter-spacing:.04em;
+}
+.hero-id strong{color:var(--t-1);font-weight:600}
+
+.hero-tags{display:flex;gap:6px;flex-wrap:wrap}
+
+.hero-title{
+  font-size:clamp(34px,4.5vw,56px);
+  font-weight:800;
+  line-height:1;
+  letter-spacing:-.035em;
+  color:var(--t-0);
+  margin-bottom:18px;
+}
+.hero-title .red{
+  color:var(--nathan-red);
+  position:relative;
+}
+.hero-title .red::after{
+  content:'';position:absolute;bottom:2px;left:0;right:0;height:4px;
+  background:var(--nathan-red);
+  opacity:.18;
+  border-radius:2px;
+}
+
+.hero-lede{
+  font-size:15px;
+  line-height:1.55;
+  color:var(--t-2);
+  max-width:560px;
+  margin-bottom:28px;
+}
+.hero-lede strong{color:var(--t-1);font-weight:600}
+
+.hero-metrics{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:0;
+  padding-top:22px;
+  border-top:1px solid var(--rule);
+}
+@media(max-width:640px){
+  .hero-metrics{grid-template-columns:repeat(2,1fr);gap:14px 0}
+}
+
+.hm-cell{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  padding-right:14px;
+  border-right:1px solid var(--rule);
+}
+.hm-cell:last-child{border-right:none;padding-right:0}
+@media(max-width:640px){
+  .hm-cell{border-right:none;padding-right:0}
+  .hm-cell:nth-child(odd){border-right:1px solid var(--rule);padding-right:14px}
+}
+
+.hm-label{
+  font-family:var(--f-mono);font-size:9.5px;font-weight:600;
+  color:var(--t-3);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+}
+.hm-value{
+  font-size:22px;font-weight:800;
+  letter-spacing:-.025em;
+  color:var(--t-0);
+  line-height:1;
+}
+.hm-value small{font-size:12px;color:var(--t-3);font-weight:500;margin-left:3px}
+.hm-value.red{color:var(--nathan-red-light)}
+.hm-value.ok{color:var(--ok)}
+
+/* ─── Hero countdown panel ─── */
+.hero-side{
+  background:linear-gradient(135deg,var(--nathan-red) 0%,var(--nathan-red-800) 100%);
+  padding:28px 26px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  position:relative;
+  overflow:hidden;
+  min-height:340px;
+}
+.hero-side::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 80% 20%,rgba(255,255,255,.12),transparent 50%),radial-gradient(circle at 20% 80%,rgba(0,0,0,.2),transparent 60%);
+  pointer-events:none;
+}
+.hero-side::after{
+  content:'';position:absolute;top:0;right:0;width:180px;height:180px;
+  background-image:radial-gradient(circle,rgba(255,255,255,.05) 1.5px,transparent 1.5px);
+  background-size:20px 20px;
+  opacity:.5;
+  pointer-events:none;
+}
+
+.hs-top{
+  display:flex;align-items:center;justify-content:space-between;
+  position:relative;z-index:1;
+}
+
+.hs-eyebrow{
+  display:flex;align-items:center;gap:8px;
+  font-family:var(--f-mono);font-size:10px;font-weight:600;
+  color:rgba(255,255,255,.7);
+  text-transform:uppercase;
+  letter-spacing:.14em;
+}
+.hs-eyebrow .dot-pulse{background:#fff}
+
+.hs-icon{
+  width:32px;height:32px;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:9px;
+  display:grid;place-items:center;
+}
+.hs-icon svg{width:17px;height:17px;color:#fff}
+
+.hs-countdown{
+  position:relative;z-index:1;
+  font-family:var(--f-mono);
+  font-variant-numeric:tabular-nums;
+  font-size:56px;font-weight:600;
+  letter-spacing:-.04em;
+  line-height:1;
+  color:#fff;
+  margin:16px 0;
+  display:flex;
+  align-items:baseline;
+}
+.hs-countdown .colon{opacity:.45;font-weight:300;margin:0 2px}
+
+.hs-units{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  position:relative;z-index:1;
+  margin-bottom:18px;
+}
+.hs-units span{
+  font-family:var(--f-mono);font-size:9.5px;font-weight:600;
+  color:rgba(255,255,255,.55);
+  text-transform:uppercase;
+  letter-spacing:.14em;
+}
+
+.hs-info{
+  position:relative;z-index:1;
+  padding-top:16px;
+  border-top:1px solid rgba(255,255,255,.16);
+}
+.hs-info-label{
+  font-family:var(--f-mono);font-size:9px;font-weight:600;
+  color:rgba(255,255,255,.55);
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  margin-bottom:4px;
+}
+.hs-info-value{
+  font-size:18px;font-weight:700;
+  color:#fff;
+  letter-spacing:-.01em;
+  line-height:1.2;
+}
+.hs-info-sub{
+  font-family:var(--f-mono);font-size:11px;
+  color:rgba(255,255,255,.7);
+  margin-top:3px;
+  letter-spacing:.02em;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   COMPONENT · Route checkpoints
+   ════════════════════════════════════════════════════════════════════ */
+.route{
+  margin-bottom:14px;
+  padding:22px 24px;
+  background:rgba(255,255,255,.02);
+  border:1px solid var(--rule);
+  border-radius:var(--radius-xl);
+}
+@media(max-width:600px){.route{padding:18px 16px}}
+
+.route-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+  flex-wrap:wrap;
+  gap:14px;
+}
+
+.rh-title{font-size:17px;font-weight:700;letter-spacing:-.01em;margin-bottom:2px}
+.rh-sub{
+  font-family:var(--f-mono);font-size:10.5px;color:var(--t-3);
+  letter-spacing:.02em;
+}
+
+.rh-stats{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.rh-stat{display:flex;flex-direction:column;gap:1px}
+.rh-stat-label{
+  font-family:var(--f-mono);font-size:9px;font-weight:500;
+  color:var(--t-3);
+  text-transform:uppercase;letter-spacing:.12em;
+}
+.rh-stat-value{
+  font-family:var(--f-mono);font-size:12px;font-weight:700;
+  color:var(--t-0);letter-spacing:-.01em;
+}
+.rh-stat-value.red{color:var(--nathan-red-light)}
+
+.checkpoints{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:6px;
+  position:relative;
+}
+@media(max-width:600px){
+  .checkpoints{grid-template-columns:repeat(3,1fr)}
+  .checkpoints .cp:nth-child(2),
+  .checkpoints .cp:nth-child(4){display:none}
+}
+
+.checkpoints::before{
+  content:'';position:absolute;
+  top:13px;left:10%;right:10%;height:2px;
+  background:linear-gradient(90deg,var(--nathan-red) 0%,var(--nathan-red) 62%,var(--rule-2) 62%,var(--rule-2) 100%);
+  z-index:0;
+  border-radius:100px;
+}
+
+.cp{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  position:relative;
+  z-index:1;
+  cursor:pointer;
+}
+.cp-dot{
+  width:28px;height:28px;
+  border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--bg);
+  border:2px solid var(--rule-2);
+  transition:all .25s var(--ease-out);
+}
+.cp.done .cp-dot{
+  background:var(--nathan-red);
+  border-color:var(--nathan-red);
+  box-shadow:0 0 10px var(--nathan-red-glow);
+}
+.cp.done .cp-dot::after{
+  content:'';
+  width:9px;height:5px;
+  border-left:2px solid #fff;border-bottom:2px solid #fff;
+  transform:rotate(-45deg) translate(1px,-1px);
+}
+.cp.now .cp-dot{
+  background:var(--nathan-red);
+  border-color:var(--nathan-red);
+  animation:cpPulse 2s infinite;
+}
+.cp.now .cp-dot::after{
+  content:'';width:8px;height:8px;border-radius:50%;background:#fff;
+}
+@keyframes cpPulse{
+  0%,100%{box-shadow:0 0 0 0 var(--nathan-red-glow),0 0 14px var(--nathan-red-glow)}
+  50%{box-shadow:0 0 0 10px transparent,0 0 14px var(--nathan-red-glow)}
+}
+
+.cp-name{
+  font-size:11.5px;font-weight:600;
+  color:var(--t-2);
+  letter-spacing:-.01em;
+  text-align:center;
+  transition:color .2s var(--ease-out);
+  line-height:1.2;
+}
+.cp.done .cp-name,.cp.now .cp-name{color:var(--t-0)}
+
+.cp-time{
+  font-family:var(--f-mono);font-size:9.5px;font-weight:500;
+  color:var(--t-3);
+  letter-spacing:.04em;
+}
+.cp.now .cp-time{color:var(--nathan-red-light);font-weight:700}
+
+/* ════════════════════════════════════════════════════════════════════
+   LAYOUT · Main grid
+   ════════════════════════════════════════════════════════════════════ */
+.main{
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:14px;
+  margin-bottom:14px;
+}
+@media(max-width:1100px){.main{grid-template-columns:1fr}}
+
+/* ════════════════════════════════════════════════════════════════════
+   COMPONENT · Map
+   ════════════════════════════════════════════════════════════════════ */
+.map{
+  position:relative;
+  background:linear-gradient(160deg,var(--bg-elev-1),var(--bg));
+  border:1px solid var(--rule);
+  border-radius:var(--radius-xl);
+  overflow:hidden;
+  min-height:680px;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+}
+@media(max-width:600px){.map{min-height:480px;border-radius:var(--radius-lg)}}
+
+.map-header{
+  position:absolute;
+  top:16px;left:16px;right:16px;
+  z-index:25;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  pointer-events:none;
+}
+
+.map-title{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:8px 14px;
+  border-radius:10px;
+  background:rgba(10,10,11,.88);
+  border:1px solid var(--rule-2);
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  font-family:var(--f-mono);font-size:10.5px;font-weight:700;
+  color:var(--t-0);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+}
+.map-title .dot-pulse{background:var(--nathan-red-light);color:var(--nathan-red-light)}
+
+.map-tabs{
+  display:flex;
+  padding:3px;
+  background:rgba(10,10,11,.88);
+  border:1px solid var(--rule-2);
+  border-radius:100px;
+  backdrop-filter:blur(20px);
+  pointer-events:auto;
+}
+
+.tab{
+  padding:6px 12px;
+  border-radius:100px;
+  border:none;
+  background:transparent;
+  font-family:var(--f-mono);font-size:10px;font-weight:700;
+  color:var(--t-3);
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  transition:all .2s var(--ease-out);
+  display:flex;align-items:center;gap:5px;
+}
+.tab svg{width:11px;height:11px}
+.tab.active{
+  background:linear-gradient(135deg,var(--nathan-red),var(--nathan-red-800));
+  color:#fff;
+  box-shadow:0 2px 10px var(--nathan-red-glow);
+}
+.tab:hover:not(.active){color:var(--t-1)}
+.tab:focus-visible{outline:2px solid var(--nathan-red-light);outline-offset:2px}
+
+/* Zoom */
+.zoom{
+  position:absolute;
+  top:74px;left:16px;
+  z-index:22;
+  display:flex;
+  flex-direction:column;
+  background:rgba(10,10,11,.92);
+  border:1px solid var(--rule-2);
+  border-radius:11px;
+  overflow:hidden;
+  backdrop-filter:blur(20px) saturate(160%);
+}
+.zoom-btn{
+  width:34px;height:34px;
+  background:transparent;
+  border:none;
+  color:var(--t-1);
+  display:grid;place-items:center;
+  transition:background .15s;
+  font-size:16px;font-weight:300;
+}
+.zoom-btn:hover{background:var(--surf-3)}
+.zoom-btn:focus-visible{outline:1px solid var(--nathan-red);outline-offset:-2px}
+.zoom-btn svg{width:13px;height:13px}
+.zoom-divider{height:1px;background:var(--rule)}
+.zoom-btn.red{color:var(--nathan-red-light)}
+
+.zoom-readout{
+  position:absolute;
+  top:74px;left:58px;
+  z-index:22;
+  padding:5px 10px;
+  border-radius:8px;
+  background:rgba(10,10,11,.92);
+  border:1px solid var(--rule-2);
+  font-family:var(--f-mono);font-size:10px;font-weight:600;
+  color:var(--t-0);
+  letter-spacing:.04em;
+  opacity:0;
+  transition:opacity .25s var(--ease-out);
+  pointer-events:none;
+  backdrop-filter:blur(20px);
+}
+
+/* Compass */
+.compass{
+  position:absolute;
+  top:74px;right:16px;
+  z-index:22;
+  width:52px;height:52px;
+  background:rgba(10,10,11,.88);
+  border:1px solid var(--rule-2);
+  border-radius:50%;
+  backdrop-filter:blur(20px) saturate(160%);
+  display:grid;place-items:center;
+}
+
+/* AI Insights panel */
+.ai-panel{
+  position:absolute;
+  top:138px;right:16px;
+  z-index:22;
+  width:248px;
+  background:rgba(10,10,11,.92);
+  border:1px solid var(--rule-2);
+  border-radius:14px;
+  padding:12px;
+  backdrop-filter:blur(24px) saturate(160%);
+  box-shadow:0 8px 28px rgba(0,0,0,.5);
+}
+@media(max-width:768px){.ai-panel{display:none}}
+
+.ai-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-bottom:9px;margin-bottom:9px;
+  border-bottom:1px solid var(--rule);
+}
+.ai-title{
+  display:flex;align-items:center;gap:7px;
+  font-family:var(--f-mono);font-size:9.5px;font-weight:700;
+  color:var(--t-2);
+  text-transform:uppercase;
+  letter-spacing:.14em;
+}
+.ai-icon{
+  width:18px;height:18px;
+  border-radius:5px;
+  background:linear-gradient(135deg,var(--nathan-red),var(--nathan-red-800));
+  display:grid;place-items:center;
+  box-shadow:0 0 10px var(--nathan-red-glow);
+}
+.ai-icon svg{width:10px;height:10px;color:#fff}
+
+.ai-card{
+  padding:9px 11px;
+  border-radius:9px;
+  background:var(--surf-1);
+  border:1px solid var(--rule);
+  margin-bottom:6px;
+  cursor:pointer;
+  transition:all .2s var(--ease-out);
+}
+.ai-card:last-child{margin-bottom:0}
+.ai-card:hover{background:var(--surf-2);border-color:var(--rule-2);transform:translateX(2px)}
+.ai-card-title{font-size:12px;font-weight:600;letter-spacing:-.01em;margin:5px 0 3px}
+.ai-card-desc{font-family:var(--f-mono);font-size:9.5px;color:var(--t-3);letter-spacing:.02em;line-height:1.4}
+
+/* Mini Brasil */
+.brasil-mini{
+  position:absolute;
+  bottom:78px;right:16px;
+  z-index:22;
+  width:184px;
+  background:rgba(10,10,11,.94);
+  border:1px solid var(--rule-2);
+  border-radius:14px;
+  padding:11px;
+  backdrop-filter:blur(24px) saturate(160%);
+  box-shadow:0 8px 28px rgba(0,0,0,.6);
+}
+@media(max-width:768px){.brasil-mini{display:none}}
+
+.bm-head{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:8px;
+}
+.bm-title{
+  font-family:var(--f-mono);font-size:9px;font-weight:700;
+  color:var(--t-2);
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  display:flex;align-items:center;gap:6px;
+}
+.bm-route{
+  font-family:var(--f-mono);font-size:8.5px;font-weight:700;
+  color:var(--nathan-red-light);
+  display:flex;align-items:center;gap:4px;
+  padding:2px 6px;
+  border-radius:5px;
+  background:rgba(216,30,44,.1);
+  border:1px solid rgba(216,30,44,.22);
+}
+.bm-legend{
+  display:flex;justify-content:space-between;
+  margin-top:8px;padding-top:7px;
+  border-top:1px solid var(--rule);
+}
+.bm-leg{
+  display:flex;align-items:center;gap:4px;
+  font-family:var(--f-mono);font-size:8.5px;font-weight:500;
+  color:var(--t-2);
+}
+.bm-dot{width:6px;height:6px;border-radius:50%}
+
+/* Map bottom info */
+.map-bottom{
+  position:absolute;
+  bottom:16px;left:16px;
+  z-index:22;
+  display:flex;gap:8px;flex-wrap:wrap;
+}
+.mb-card{
+  padding:10px 13px;
+  border-radius:11px;
+  background:rgba(10,10,11,.92);
+  border:1px solid var(--rule-2);
+  backdrop-filter:blur(24px) saturate(160%);
+  min-width:108px;
+}
+.mb-card-label{
+  font-family:var(--f-mono);font-size:8.5px;font-weight:600;
+  color:var(--t-3);
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  margin-bottom:3px;
+}
+.mb-card-value{
+  font-family:var(--f-mono);font-size:14px;font-weight:700;
+  color:var(--t-0);
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+.mb-card-value small{font-size:9.5px;color:var(--t-3);font-weight:400;margin-left:2px}
+
+.scale-bar{
+  position:absolute;
+  bottom:16px;right:216px;
+  z-index:22;
+  display:flex;align-items:center;gap:8px;
+  padding:7px 10px;
+  border-radius:9px;
+  background:rgba(10,10,11,.88);
+  border:1px solid var(--rule);
+  backdrop-filter:blur(20px);
+}
+@media(max-width:768px){.scale-bar{display:none}}
+.scale-bar-rule{
+  width:52px;height:5px;
+  background:linear-gradient(90deg,var(--t-0) 0%,var(--t-0) 33%,transparent 33%,transparent 66%,var(--t-0) 66%);
+  border:1px solid var(--t-3);
+}
+.scale-bar-txt{
+  font-family:var(--f-mono);font-size:9.5px;font-weight:600;
+  color:var(--t-2);
+  letter-spacing:.04em;
+}
+
+.map-svg{
+  width:100%;height:100%;
+  display:block;
+  min-height:680px;
+  transition:transform .6s var(--ease-spring);
+}
+@media(max-width:600px){.map-svg{min-height:480px}}
+
+/* ════════════════════════════════════════════════════════════════════
+   COMPONENT · Sidebar panels
+   ════════════════════════════════════════════════════════════════════ */
+.sidebar{display:flex;flex-direction:column;gap:14px}
+
+.panel{
+  background:linear-gradient(165deg,rgba(255,255,255,.03),rgba(0,0,0,.18));
+  border:1px solid var(--rule);
+  border-radius:var(--radius-lg);
+  padding:20px;
+  position:relative;
+}
+.panel::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--rule-2),transparent);
+}
+
+.panel-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:16px;
+  gap:8px;
+}
+.panel-title{
+  display:flex;align-items:center;gap:8px;
+  font-family:var(--f-mono);font-size:10px;font-weight:700;
+  color:var(--t-2);
+  text-transform:uppercase;
+  letter-spacing:.14em;
+}
+.panel-title svg{width:16px;height:16px;color:var(--t-3)}
+
+.panel-btn{
+  font-family:var(--f-mono);font-size:9.5px;font-weight:600;
+  color:var(--nathan-red-light);
+  padding:4px 9px;
+  border-radius:6px;
+  background:rgba(216,30,44,.08);
+  border:1px solid rgba(216,30,44,.2);
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  transition:all .2s var(--ease-out);
+}
+.panel-btn:hover{background:rgba(216,30,44,.15);color:#fff}
+.panel-btn:focus-visible{outline:2px solid var(--nathan-red);outline-offset:2px}
+
+/* ─── Assistant ─── */
+.assistant{
+  background:linear-gradient(135deg,var(--nathan-red) 0%,var(--nathan-red-800) 100%);
+  border:none;
+  position:relative;
+  overflow:hidden;
+}
+.assistant::before{display:none}
+.assistant::after{
+  content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;
+  background:radial-gradient(circle,rgba(255,255,255,.1),transparent 70%);
+  pointer-events:none;
+}
+
+.ast-head{
+  display:flex;align-items:center;gap:10px;margin-bottom:12px;
+  position:relative;z-index:1;
+}
+.ast-avatar{
+  width:34px;height:34px;
+  border-radius:9px;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.22);
+  display:grid;place-items:center;
+  flex-shrink:0;
+}
+.ast-avatar svg{width:16px;height:16px;color:#fff}
+.ast-title{font-size:13px;font-weight:700;color:#fff;letter-spacing:-.01em}
+.ast-sub{
+  font-family:var(--f-mono);font-size:9.5px;font-weight:500;
+  color:rgba(255,255,255,.7);
+  text-transform:uppercase;letter-spacing:.12em;
+  margin-top:1px;
+}
+
+.ast-msg{
+  font-size:13px;color:#fff;line-height:1.55;
+  margin-bottom:13px;position:relative;z-index:1;
+}
+.ast-msg strong{font-weight:700}
+
+.ast-options{display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}
+
+.ast-opt{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 12px;
+  border-radius:9px;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.16);
+  font-family:var(--f-mono);font-size:10.5px;font-weight:600;
+  color:#fff;
+  letter-spacing:-.005em;
+  text-align:left;
+  transition:all .2s var(--ease-out);
+}
+.ast-opt:hover{background:rgba(255,255,255,.16);transform:translateX(2px)}
+.ast-opt:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ast-opt svg{width:11px;height:11px;opacity:.7;flex-shrink:0}
+.ast-opt.primary{background:#fff;color:var(--nathan-red);border-color:#fff;font-weight:700}
+.ast-opt.primary:hover{background:rgba(255,255,255,.94)}
+
+/* ─── Driver ─── */
+.driver-card{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:14px;
+  padding:12px;
+  border-radius:12px;
+  background:var(--surf-1);
+  border:1px solid var(--rule);
+}
+.driver-avatar{
+  width:48px;height:48px;
+  border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#2a2a2d,#1a1a1d);
+  border:1px solid var(--rule-2);
+  display:grid;place-items:center;
+  font-size:16px;font-weight:800;
+  color:var(--t-0);
+  position:relative;
+  letter-spacing:-.5px;
+}
+.driver-online{
+  position:absolute;
+  bottom:-1px;right:-1px;
+  width:14px;height:14px;
+  border-radius:50%;
+  background:var(--ok);
+  border:2.5px solid var(--bg-elev-1);
+  box-shadow:0 0 6px var(--ok-glow);
+}
+.driver-info{flex:1;min-width:0}
+.driver-name{
+  font-size:14.5px;font-weight:700;
+  letter-spacing:-.01em;
+  margin-bottom:2px;
+}
+.driver-meta{
+  font-family:var(--f-mono);font-size:10px;
+  color:var(--t-3);
+  letter-spacing:.02em;
+}
+
+.driver-rating{
+  display:flex;flex-direction:column;
+  align-items:flex-end;gap:1px;
+  flex-shrink:0;
+}
+.dr-value{
+  font-family:var(--f-mono);font-size:13px;font-weight:700;
+  color:var(--warn);
+  letter-spacing:-.01em;
+}
+.dr-sub{
+  font-family:var(--f-mono);font-size:8.5px;font-weight:600;
+  color:var(--t-3);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+}
+
+.contact-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-bottom:14px;
+}
+.contact-btn{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 12px;
+  border-radius:10px;
+  font-family:var(--f-mono);font-size:10.5px;font-weight:700;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  border:1px solid var(--rule-2);
+  background:var(--surf-1);
+  color:var(--t-0);
+  transition:all .2s var(--ease-out);
+}
+.contact-btn:hover{transform:translateY(-1px);background:var(--surf-3)}
+.contact-btn:focus-visible{outline:2px solid var(--nathan-red);outline-offset:2px}
+.contact-btn svg{width:13px;height:13px;flex-shrink:0}
+.contact-btn.wa{background:#25D366;border-color:#25D366;color:#04210f}
+.contact-btn.wa:hover{box-shadow:0 4px 12px rgba(37,211,102,.28)}
+
+/* Vehicle grid */
+.vehicle-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+}
+.vg-cell{
+  padding:11px 0;
+  border-top:1px solid var(--rule);
+}
+.vg-cell:nth-child(odd){
+  padding-right:12px;
+  border-right:1px solid var(--rule);
+}
+.vg-cell:nth-child(even){padding-left:12px}
+.vg-label{
+  font-family:var(--f-mono);font-size:9px;font-weight:600;
+  color:var(--t-3);
+  text-transform:uppercase;letter-spacing:.12em;
+  margin-bottom:3px;
+}
+.vg-value{
+  font-family:var(--f-mono);font-size:12px;font-weight:600;
+  color:var(--t-0);
+  letter-spacing:-.01em;
+}
+
+/* ─── Thermometer ─── */
+.thermo{
+  display:flex;gap:16px;align-items:center;
+  margin-bottom:16px;
+}
+.thermo-tube{
+  width:44px;height:128px;
+  flex-shrink:0;
+  border-radius:22px;
+  background:linear-gradient(180deg,rgba(216,30,44,.06),rgba(14,165,233,.08));
+  border:1px solid var(--rule-2);
+  position:relative;
+  overflow:hidden;
+}
+.thermo-tube::before{
+  content:'';position:absolute;
+  top:6px;left:50%;transform:translateX(-50%);
+  width:5px;height:108px;
+  background:rgba(255,255,255,.07);
+  border-radius:100px;
+}
+.thermo-fill{
+  position:absolute;
+  left:50%;transform:translateX(-50%);
+  width:5px;
+  border-radius:100px;
+  background:linear-gradient(180deg,var(--cold),#0284C7);
+  bottom:13px;
+  height:64px;
+  box-shadow:0 0 10px var(--cold-glow);
+  transition:height .8s var(--ease-spring);
+}
+.thermo-bulb{
+  position:absolute;
+  bottom:5px;left:50%;transform:translateX(-50%);
+  width:20px;height:20px;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,var(--cold),#0369A1);
+  box-shadow:0 0 14px var(--cold-glow),inset 0 -2px 3px rgba(0,0,0,.3);
+}
+
+.thermo-read{flex:1;min-width:0}
+.thermo-big{
+  font-family:var(--f-mono);
+  font-size:40px;font-weight:600;
+  letter-spacing:-.04em;
+  color:var(--cold);
+  text-shadow:0 0 20px var(--cold-glow);
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.thermo-sym{font-size:18px;color:var(--t-2);font-weight:400}
+.thermo-status{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:8px;
+  padding:4px 10px;
+  border-radius:6px;
+  background:rgba(34,197,94,.1);
+  border:1px solid rgba(34,197,94,.28);
+  font-family:var(--f-mono);font-size:9.5px;font-weight:700;
+  color:var(--ok);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+}
+.thermo-range{
+  font-family:var(--f-mono);font-size:9.5px;
+  color:var(--t-3);
+  margin-top:6px;
+  letter-spacing:.04em;
+}
+
+.thermo-chart{margin-top:14px;padding-top:14px;border-top:1px solid var(--rule)}
+.tc-head{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:9px;
+}
+.tc-label{
+  font-family:var(--f-mono);font-size:9px;font-weight:600;
+  color:var(--t-3);
+  text-transform:uppercase;letter-spacing:.12em;
+}
+.tc-pts{display:flex;gap:4px;font-family:var(--f-mono);font-size:9px;flex-wrap:wrap}
+.tc-pt{
+  padding:2px 6px;border-radius:5px;
+  background:var(--surf-2);color:var(--t-2);
+  font-weight:600;
+}
+.tc-svg{width:100%;height:50px;display:block}
+.tc-axis{
+  display:flex;justify-content:space-between;
+  font-family:var(--f-mono);font-size:9px;
+  color:var(--t-3);
+  margin-top:5px;
+  letter-spacing:.04em;
+}
+
+/* ─── Sensors ─── */
+.sensors{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
+}
+.sensor{
+  padding:12px;
+  border-radius:10px;
+  background:var(--surf-1);
+  border:1px solid var(--rule);
+  transition:all .2s var(--ease-out);
+}
+.sensor:hover{background:var(--surf-2);border-color:var(--rule-2);transform:translateY(-1px)}
+.sensor:focus-visible{outline:2px solid var(--nathan-red);outline-offset:2px}
+
+.sn-head{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:7px;
+}
+.sn-ico{width:12px;height:12px;color:var(--t-3)}
+.sn-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--ok);
+  box-shadow:0 0 5px var(--ok-glow);
+}
+.sn-dot.warn{background:var(--warn);box-shadow:0 0 5px rgba(245,158,11,.5)}
+
+.sn-label{
+  font-family:var(--f-mono);font-size:9px;font-weight:600;
+  color:var(--t-3);
+  text-transform:uppercase;letter-spacing:.1em;
+  margin-bottom:4px;
+}
+.sn-value{
+  font-family:var(--f-mono);font-size:13px;font-weight:700;
+  color:var(--t-0);
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+.sn-value small{font-size:9.5px;color:var(--t-3);font-weight:400;margin-left:2px}
+.sn-bar{
+  margin-top:7px;height:3px;
+  background:rgba(255,255,255,.05);
+  border-radius:100px;
+  overflow:hidden;
+}
+.sn-bar-fill{
+  height:100%;
+  border-radius:100px;
+  background:linear-gradient(90deg,var(--ok),var(--cold));
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   COMPONENT · Bottom grid
+   ════════════════════════════════════════════════════════════════════ */
+.bottom{
+  display:grid;
+  grid-template-columns:1.3fr 1fr 1fr;
+  gap:14px;
+  margin-bottom:14px;
+}
+@media(max-width:1100px){.bottom{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.bottom{grid-template-columns:1fr}}
+
+/* Timeline */
+.timeline{position:relative}
+.tl-event{
+  position:relative;
+  padding:0 0 18px 28px;
+  border-left:2px solid var(--rule);
+  cursor:pointer;
+}
+.tl-event:last-child{padding-bottom:0;border-left-color:transparent}
+
+.tl-event::before{
+  content:'';
+  position:absolute;left:-9px;top:2px;
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--bg-elev-1);
+  border:2px solid var(--t-4);
+  transition:all .3s var(--ease-out);
+}
+.tl-event.done::before{
+  background:var(--nathan-red);
+  border-color:var(--nathan-red);
+  box-shadow:0 0 8px var(--nathan-red-glow);
+}
+.tl-event.done::after{
+  content:'';
+  position:absolute;left:-3px;top:6.5px;
+  width:7px;height:4px;
+  border-left:1.5px solid #fff;
+  border-bottom:1.5px solid #fff;
+  transform:rotate(-45deg);
+}
+.tl-event.now::before{
+  background:var(--nathan-red);
+  border-color:var(--nathan-red);
+  animation:cpPulse 2s infinite;
+}
+.tl-event.now::after{
+  content:'';
+  position:absolute;left:-3.5px;top:7px;
+  width:8px;height:8px;border-radius:50%;
+  background:#fff;
+}
+
+.tl-time{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:var(--f-mono);font-size:9px;font-weight:600;
+  color:var(--t-3);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  margin-bottom:4px;
+}
+.tl-time .badge{
+  padding:1.5px 6px;border-radius:4px;
+  background:var(--surf-2);
+  font-size:9px;color:var(--t-2);
+}
+.tl-event.now .tl-time{color:var(--nathan-red-light)}
+.tl-event.now .tl-time .badge{
+  background:rgba(216,30,44,.12);
+  color:var(--nathan-red-light);
+  border:1px solid rgba(216,30,44,.28);
+}
+
+.tl-title{
+  font-size:13.5px;font-weight:700;
+  margin-bottom:3px;
+  letter-spacing:-.01em;
+  line-height:1.3;
+}
+.tl-event:not(.done):not(.now) .tl-title{color:var(--t-3)}
+.tl-desc{
+  font-size:11.5px;
+  color:var(--t-2);
+  line-height:1.5;
+}
+.tl-desc small{
+  font-family:var(--f-mono);font-size:9.5px;
+  color:var(--t-3);
+  letter-spacing:.04em;
+}
+
+/* Cargo */
+.cargo-stats{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
+  margin-bottom:14px;
+}
+.cs-cell{
+  padding:11px;
+  border-radius:10px;
+  background:linear-gradient(165deg,var(--surf-2),var(--surf-1));
+  border:1px solid var(--rule);
+  display:flex;flex-direction:column;gap:4px;
+}
+.cs-ico{
+  width:22px;height:22px;
+  border-radius:6px;
+  background:var(--surf-3);
+  display:grid;place-items:center;
+  margin-bottom:4px;
+}
+.cs-ico svg{width:12px;height:12px}
+.cs-label{
+  font-family:var(--f-mono);font-size:8.5px;font-weight:600;
+  color:var(--t-3);
+  text-transform:uppercase;letter-spacing:.12em;
+}
+.cs-value{
+  font-size:18px;font-weight:800;
+  color:var(--t-0);
+  letter-spacing:-.02em;
+  line-height:1;
+}
+.cs-value small{
+  font-family:var(--f-mono);font-size:9.5px;
+  color:var(--t-3);
+  font-weight:500;margin-left:2px;
+}
+
+.cargo-rows{padding-top:12px;border-top:1px solid var(--rule)}
+.cr-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:7px 0;
+  border-bottom:1px solid var(--rule);
+}
+.cr-row:last-child{border-bottom:none}
+.cr-key{
+  font-family:var(--f-mono);font-size:10px;
+  color:var(--t-3);
+  letter-spacing:.04em;
+}
+.cr-value{
+  font-family:var(--f-mono);font-size:10.5px;font-weight:700;
+  color:var(--t-1);
+  letter-spacing:.02em;
+}
+.cr-value.ok{color:var(--ok);display:inline-flex;align-items:center;gap:3px}
+.cr-value.cold{color:var(--cold)}
+
+/* Documents */
+.docs{display:flex;flex-direction:column;gap:6px}
+.doc{
+  display:flex;align-items:center;gap:11px;
+  padding:10px 12px;
+  border-radius:10px;
+  background:var(--surf-1);
+  border:1px solid var(--rule);
+  cursor:pointer;
+  transition:all .25s var(--ease-out);
+}
+.doc:hover{
+  background:var(--surf-2);
+  border-color:var(--rule-2);
+  transform:translateX(2px);
+}
+.doc:focus-visible{outline:2px solid var(--nathan-red);outline-offset:2px}
+
+.doc-ico{
+  width:32px;height:32px;
+  border-radius:8px;
+  background:var(--surf-3);
+  border:1px solid var(--rule);
+  display:grid;place-items:center;
+  flex-shrink:0;
+  color:var(--nathan-red-light);
+}
+.doc-ico svg{width:14px;height:14px}
+.doc-info{flex:1;min-width:0}
+.doc-name{
+  font-size:12.5px;font-weight:700;
+  margin-bottom:2px;
+  letter-spacing:-.01em;
+}
+.doc-meta{
+  font-family:var(--f-mono);font-size:9.5px;
+  color:var(--t-3);
+  letter-spacing:.04em;
+}
+.doc-meta strong{color:var(--t-2);font-weight:600}
+.doc-arrow{color:var(--t-3);transition:transform .2s var(--ease-out);flex-shrink:0}
+.doc:hover .doc-arrow{transform:translateX(2px);color:var(--t-1)}
+.doc-arrow svg{width:12px;height:12px}
+
+/* ════════════════════════════════════════════════════════════════════
+   COMPONENT · Action grid (CTA decision system)
+   ════════════════════════════════════════════════════════════════════ */
+.actions{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin-bottom:18px;
+}
+@media(max-width:720px){.actions{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:420px){.actions{grid-template-columns:1fr}}
+
+.action{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  padding:16px 14px;
+  border-radius:var(--radius-lg);
+  background:linear-gradient(165deg,var(--surf-2),var(--surf-1));
+  border:1px solid var(--rule);
+  text-align:left;
+  cursor:pointer;
+  transition:all .25s var(--ease-out);
+  position:relative;
+  overflow:hidden;
+  color:inherit;
+  text-decoration:none;
+  font-family:inherit;
+}
+.action::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--rule-2),transparent);
+}
+.action:hover{transform:translateY(-2px);border-color:var(--rule-2)}
+.action:focus-visible{outline:2px solid var(--nathan-red-light);outline-offset:2px}
+
+.action.primary{
+  background:linear-gradient(135deg,var(--nathan-red),var(--nathan-red-800));
+  border-color:var(--nathan-red);
+}
+.action.primary:hover{box-shadow:0 10px 28px var(--nathan-red-glow)}
+
+.act-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.act-num{
+  font-family:var(--f-mono);font-size:9px;font-weight:700;
+  color:var(--t-3);
+  text-transform:uppercase;letter-spacing:.14em;
+}
+.action.primary .act-num{color:rgba(255,255,255,.6)}
+
+.act-ico{
+  width:34px;height:34px;
+  border-radius:9px;
+  background:var(--surf-3);
+  border:1px solid var(--rule);
+  display:grid;place-items:center;
+  color:var(--t-0);
+}
+.action.primary .act-ico{
+  background:rgba(255,255,255,.14);
+  border-color:rgba(255,255,255,.22);
+  color:#fff;
+}
+.act-ico svg{width:16px;height:16px}
+
+.act-title{
+  font-size:14px;font-weight:700;
+  letter-spacing:-.015em;
+  line-height:1.25;
+}
+.action.primary .act-title{color:#fff}
+.act-desc{
+  font-family:var(--f-mono);font-size:9.5px;
+  color:var(--t-3);
+  letter-spacing:.02em;
+  line-height:1.45;
+}
+.action.primary .act-desc{color:rgba(255,255,255,.7)}
+
+/* ════════════════════════════════════════════════════════════════════
+   COMPONENT · Footer
+   ════════════════════════════════════════════════════════════════════ */
+footer{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:14px;
+  padding:20px 4px 4px;
+  margin-top:12px;
+  border-top:1px solid var(--rule);
+}
+.foot-cluster{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.foot-brand{
+  display:flex;align-items:baseline;gap:6px;
+  font-size:12px;font-weight:800;
+  letter-spacing:-.005em;
+  color:var(--t-1);
+}
+.foot-brand em{
+  font-family:var(--f-mono);font-style:normal;font-weight:500;
+  font-size:10px;
+  color:var(--nathan-red-light);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.foot-meta{
+  font-family:var(--f-mono);font-size:9.5px;
+  color:var(--t-3);
+  text-transform:uppercase;letter-spacing:.1em;
+  font-weight:500;
+}
+.foot-status{
+  display:flex;align-items:center;gap:6px;
+  font-family:var(--f-mono);font-size:9.5px;font-weight:700;
+  color:var(--ok);
+  text-transform:uppercase;letter-spacing:.12em;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   COMPONENT · Command Palette
+   ════════════════════════════════════════════════════════════════════ */
+.cmdk-overlay{
+  position:fixed;inset:0;z-index:9000;
+  background:rgba(0,0,0,.72);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .22s var(--ease-out);
+  display:grid;
+  place-items:flex-start center;
+  padding-top:14vh;
+}
+.cmdk-overlay.show{opacity:1;pointer-events:auto}
+
+.cmdk{
+  width:92%;
+  max-width:580px;
+  background:rgba(15,15,17,.97);
+  border:1px solid var(--rule-2);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 24px 64px rgba(0,0,0,.7),0 0 0 1px rgba(216,30,44,.12);
+  transform:scale(.96) translateY(-10px);
+  transition:transform .28s var(--ease-spring);
+}
+.cmdk-overlay.show .cmdk{transform:scale(1) translateY(0)}
+
+.cmdk-input-wrap{
+  display:flex;align-items:center;gap:11px;
+  padding:16px 20px;
+  border-bottom:1px solid var(--rule);
+}
+.cmdk-input-wrap svg{width:15px;height:15px;color:var(--t-3)}
+
+.cmdk-input{
+  flex:1;
+  border:none;
+  background:transparent;
+  outline:none;
+  font-family:var(--f-sans);
+  font-size:15px;font-weight:500;
+  color:var(--t-0);
+  letter-spacing:-.01em;
+  min-width:0;
+}
+.cmdk-input::placeholder{color:var(--t-3)}
+
+.cmdk-results{
+  max-height:420px;
+  overflow-y:auto;
+  padding:6px;
+  scrollbar-width:thin;
+  scrollbar-color:var(--rule-3) transparent;
+}
+.cmdk-results::-webkit-scrollbar{width:6px}
+.cmdk-results::-webkit-scrollbar-thumb{background:var(--rule-3);border-radius:3px}
+
+.cmdk-section{
+  font-family:var(--f-mono);font-size:9.5px;
+  color:var(--t-3);
+  text-transform:uppercase;letter-spacing:.14em;
+  padding:10px 12px 6px;
+  font-weight:700;
+}
+
+.cmdk-item{
+  display:flex;align-items:center;gap:11px;
+  padding:10px 12px;
+  border-radius:9px;
+  cursor:pointer;
+  transition:background .15s;
+}
+.cmdk-item:hover,.cmdk-item.selected{background:var(--surf-3)}
+.cmdk-item-ico{
+  width:30px;height:30px;
+  border-radius:8px;
+  background:var(--surf-3);
+  display:grid;place-items:center;
+  color:var(--t-1);
+  flex-shrink:0;
+  border:1px solid var(--rule);
+}
+.cmdk-item-ico svg{width:13px;height:13px}
+.cmdk-item-text{flex:1;min-width:0}
+.cmdk-item-name{
+  font-size:13.5px;font-weight:600;
+  letter-spacing:-.01em;
+}
+.cmdk-item-desc{
+  font-family:var(--f-mono);font-size:9.5px;
+  color:var(--t-3);
+  margin-top:1px;
+  letter-spacing:.02em;
+}
+
+.cmdk-empty{
+  padding:36px 20px;
+  text-align:center;
+  font-family:var(--f-mono);font-size:11px;
+  color:var(--t-3);
+  letter-spacing:.04em;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   COMPONENT · Toasts
+   ════════════════════════════════════════════════════════════════════ */
+.toast-wrap{
+  position:fixed;
+  top:20px;right:20px;
+  z-index:9999;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  max-width:340px;
+  pointer-events:none;
+}
+@media(max-width:480px){
+  .toast-wrap{
+    left:12px;right:12px;top:12px;
+    max-width:none;
+  }
+}
+
+.toast{
+  background:rgba(15,15,17,.96);
+  border:1px solid var(--rule-2);
+  border-radius:12px;
+  padding:13px 16px;
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  backdrop-filter:blur(24px) saturate(160%);
+  -webkit-backdrop-filter:blur(24px) saturate(160%);
+  transform:translateX(120%);
+  opacity:0;
+  transition:transform .45s var(--ease-spring),opacity .25s;
+  box-shadow:0 12px 32px rgba(0,0,0,.5);
+  pointer-events:auto;
+  position:relative;
+  overflow:hidden;
+}
+.toast::before{
+  content:'';
+  position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--nathan-red);
+}
+.toast.show{transform:translateX(0);opacity:1}
+.toast.hide{transform:translateX(120%);opacity:0}
+
+.toast .t-ico{
+  width:30px;height:30px;
+  border-radius:8px;
+  background:var(--surf-3);
+  display:grid;place-items:center;
+  flex-shrink:0;
+  color:var(--t-1);
+}
+.toast .t-ico svg{width:14px;height:14px}
+.t-body{flex:1;min-width:0}
+.t-title{
+  font-size:13px;font-weight:700;
+  margin-bottom:2px;
+  letter-spacing:-.01em;
+  color:var(--t-0);
+}
+.t-msg{
+  font-family:var(--f-mono);font-size:10.5px;
+  color:var(--t-2);
+  line-height:1.45;
+  letter-spacing:.02em;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   ANIMATIONS · Entrance
+   ════════════════════════════════════════════════════════════════════ */
+.fadein{opacity:0;animation:fadein .55s var(--ease-out) forwards}
+@keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ════════════════════════════════════════════════════════════════════
+   UTILITY · Focus management
+   ════════════════════════════════════════════════════════════════════ */
+:focus-visible{outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+
+<!-- Atmospheric layers -->
+<div class="atmosphere" aria-hidden="true">
+  <div class="atm-glow a"></div>
+  <div class="atm-glow b"></div>
+</div>
+<div class="atm-grid" aria-hidden="true"></div>
+
+<!-- Toast region -->
+<div class="toast-wrap" id="toastWrap" role="region" aria-label="Notificações" aria-live="polite"></div>
+
+<!-- Command Palette -->
+<div class="cmdk-overlay" id="cmdkOverlay" role="dialog" aria-modal="true" aria-label="Comandos rápidos">
+  <div class="cmdk">
+    <div class="cmdk-input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="cmdk-input" id="cmdkInput" type="text" placeholder="Buscar embarques, comandos…" autocomplete="off" spellcheck="false">
+      <span class="kbd">ESC</span>
+    </div>
+    <div class="cmdk-results" id="cmdkResults" role="listbox"></div>
+  </div>
+</div>
+
+<div class="app">
+
+<!-- ════════════════════════════════════════════════════════════════
+     NAV
+     ════════════════════════════════════════════════════════════════ -->
+<nav class="nav fadein" aria-label="Navegação principal">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 18" fill="none">
+        <path d="M2 16V2h3l4 9 4-9h3v14h-3v-7l-2.5 6h-2L6 9v7H2z" fill="#1A1A1D"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">EXPRESSO NATHAN <em>track</em></span>
+      <span class="brand-sub">Rastreamento ao vivo</span>
+    </div>
+  </div>
+
+  <div class="nav-div" aria-hidden="true"></div>
+
+  <button class="search" type="button" onclick="openCmdK()" aria-label="Buscar embarques">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <span class="search-text">Buscar embarques · <strong>NTX-04829</strong></span>
+    <span class="kbd">⌘ K</span>
+  </button>
+
+  <div class="nav-actions">
+    <span class="live-pill" role="status"><span class="dot-pulse" aria-hidden="true"></span>Ao vivo</span>
+    <button class="icon-btn" onclick="toggleAlerts()" title="Alertas" aria-label="Notificações (2)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <span class="badge" aria-hidden="true">2</span>
+    </button>
+    <button class="icon-btn" onclick="copyLink()" title="Compartilhar" aria-label="Compartilhar rastreio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+    </button>
+    <button class="icon-btn" onclick="refreshData()" title="Atualizar" aria-label="Sincronizar dados">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15A9 9 0 113.51 9"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════════════
+     DECISION BAR
+     ════════════════════════════════════════════════════════════════ -->
+<section class="decision-bar fadein" style="animation-delay:.04s" aria-label="Painel de decisão inteligente">
+  <div class="db-cell" onclick="toast('check','Plano confirmado','Mantida rota original via BR-116')">
+    <div class="db-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Decisão prioritária
+    </div>
+    <div class="db-status">
+      <span class="db-main">No prazo</span>
+      <span class="tag tag-ok">98% confiança</span>
+    </div>
+    <div class="db-desc">Carga chega à janela <strong>21h–23h</strong> em <strong>Porto Alegre</strong>. Nenhuma ação necessária.</div>
+    <button class="db-action" type="button">Manter plano <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+  </div>
+
+  <div class="db-cell" onclick="downloadDoc('Log de temperatura')">
+    <div class="db-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 14.76V3.5a2.5 2.5 0 00-5 0v11.26a4.5 4.5 0 105 0z"/></svg>
+      Cadeia do frio
+    </div>
+    <div class="db-status">
+      <span class="db-main" id="db-temp">−18,2°C</span>
+      <span class="tag tag-cold">5h32 estável</span>
+    </div>
+    <div class="db-desc">Dentro da faixa <strong>−20 a −16°C</strong>. Sem quebras desde a coleta.</div>
+    <button class="db-action" type="button">Ver histórico <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+  </div>
+
+  <div class="db-cell" onclick="toast('speed','Análise de rota','Sugestão: manter velocidade atual até km 280')">
+    <div class="db-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Velocidade
+    </div>
+    <div class="db-status">
+      <span class="db-main" id="db-spd">87 km/h</span>
+      <span class="tag tag-warn">otimizar</span>
+    </div>
+    <div class="db-desc"><strong>+14 km/h</strong> acima da média. Mantém previsão sem risco.</div>
+    <button class="db-action" type="button">Análise de rota <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+  </div>
+
+  <div class="db-cell" onclick="toast('shield','Apólice ativa','Cobertura integral R$ 320.000 · ID #SEG-0429')">
+    <div class="db-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Segurança
+    </div>
+    <div class="db-status">
+      <span class="db-main">100%</span>
+      <span class="tag tag-info">monitorada</span>
+    </div>
+    <div class="db-desc">Rota homologada · <strong>0 desvios</strong> · seguro R$ 320 mil ativo.</div>
+    <button class="db-action" type="button">Ver apólice <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     HERO
+     ════════════════════════════════════════════════════════════════ -->
+<section class="hero fadein" style="animation-delay:.08s" aria-label="Resumo do embarque">
+  <div class="hero-main">
+    <div class="hero-eyebrow">
+      <span class="hero-id">Embarque <strong>NTX—2026—04829</strong> · CT-e 35260514·8002·001</span>
+      <div class="hero-tags">
+        <span class="tag tag-red"><span class="dot-pulse" aria-hidden="true"></span>Em trânsito</span>
+        <span class="tag tag-cold">❄ −18,2°C</span>
+        <span class="tag tag-ok">SLA garantido</span>
+      </div>
+    </div>
+
+    <h1 class="hero-title">Sua carga,<br><span class="red">no caminho certo.</span></h1>
+
+    <p class="hero-lede">
+      <strong>Refrigerado de 32 pallets</strong> saiu de Concórdia/SC às 13:45 com destino a Porto Alegre.
+      Atualmente em <strong>Vacaria/RS</strong> na BR-116, com cadeia do frio estável e velocidade dentro da média operacional.
+    </p>
+
+    <div class="hero-metrics">
+      <div class="hm-cell">
+        <span class="hm-label">Distância</span>
+        <span class="hm-value">273<small>/ 441 km</small></span>
+      </div>
+      <div class="hm-cell">
+        <span class="hm-label">Progresso</span>
+        <span class="hm-value red">62<small>%</small></span>
+      </div>
+      <div class="hm-cell">
+        <span class="hm-label">Confiança</span>
+        <span class="hm-value ok">98,4<small>%</small></span>
+      </div>
+      <div class="hm-cell">
+        <span class="hm-label">Velocidade</span>
+        <span class="hm-value" id="hero-spd">87<small>km/h</small></span>
+      </div>
+    </div>
+  </div>
+
+  <aside class="hero-side" aria-label="Tempo até a chegada">
+    <div class="hs-top">
+      <span class="hs-eyebrow"><span class="dot-pulse" aria-hidden="true"></span>Chega em</span>
+      <div class="hs-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
+    </div>
+
+    <div class="hs-countdown" aria-live="polite">
+      <span id="cd-h">02</span><span class="colon">:</span><span id="cd-m">47</span><span class="colon">:</span><span id="cd-s">33</span>
+    </div>
+    <div class="hs-units">
+      <span>horas</span>
+      <span>min</span>
+      <span>seg</span>
+    </div>
+
+    <div class="hs-info">
+      <div class="hs-info-label">Destino · CD Anchieta</div>
+      <div class="hs-info-value">Porto Alegre/RS</div>
+      <div class="hs-info-sub">ETA 21:33 · janela 21h–23h ✓</div>
+    </div>
+  </aside>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     ROUTE
+     ════════════════════════════════════════════════════════════════ -->
+<section class="route fadein" style="animation-delay:.12s" aria-label="Checkpoints da rota">
+  <div class="route-head">
+    <div>
+      <div class="rh-title">Rota Concórdia → Porto Alegre</div>
+      <div class="rh-sub">BR-116 · refrigerado 32P · Nathan</div>
+    </div>
+    <div class="rh-stats">
+      <div class="rh-stat"><span class="rh-stat-label">Total</span><span class="rh-stat-value">441 km</span></div>
+      <div class="rh-stat"><span class="rh-stat-label">Percorrido</span><span class="rh-stat-value">273 km</span></div>
+      <div class="rh-stat"><span class="rh-stat-label">Restam</span><span class="rh-stat-value">168 km</span></div>
+      <div class="rh-stat"><span class="rh-stat-label">Progresso</span><span class="rh-stat-value red">62%</span></div>
+    </div>
+  </div>
+
+  <ol class="checkpoints">
+    <li class="cp done"><div class="cp-dot"></div><div class="cp-name">Concórdia/SC</div><div class="cp-time">13:45 ✓</div></li>
+    <li class="cp done"><div class="cp-dot"></div><div class="cp-name">Curitibanos/SC</div><div class="cp-time">16:45 ✓</div></li>
+    <li class="cp now"><div class="cp-dot"></div><div class="cp-name">Vacaria/RS</div><div class="cp-time">AGORA</div></li>
+    <li class="cp"><div class="cp-dot"></div><div class="cp-name">Caxias do Sul</div><div class="cp-time">~20:20</div></li>
+    <li class="cp"><div class="cp-dot"></div><div class="cp-name">Porto Alegre/RS</div><div class="cp-time">~21:33</div></li>
+  </ol>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     MAIN GRID
+     ════════════════════════════════════════════════════════════════ -->
+<div class="main fadein" style="animation-delay:.16s">
+
+  <!-- ──── MAP ──── -->
+  <div class="map">
+    <div class="map-header">
+      <div class="map-title">
+        <span class="dot-pulse" aria-hidden="true"></span>
+        Posição ao vivo · BR-116
+      </div>
+      <div class="map-tabs" role="tablist">
+        <button class="tab active" type="button" role="tab" aria-selected="true" onclick="setLayer(this,'all')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
+          Tudo
+        </button>
+        <button class="tab" type="button" role="tab" aria-selected="false" onclick="setLayer(this,'route')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 18l6-6-6-6"/></svg>
+          Rota
+        </button>
+        <button class="tab" type="button" role="tab" aria-selected="false" onclick="setLayer(this,'cities')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+          Cidades
+        </button>
+      </div>
+    </div>
+
+    <div class="zoom" role="group" aria-label="Controles de zoom">
+      <button class="zoom-btn" type="button" onclick="zoom(1.4)" aria-label="Aproximar">+</button>
+      <div class="zoom-divider" aria-hidden="true"></div>
+      <button class="zoom-btn" type="button" onclick="zoom(.71)" aria-label="Afastar">−</button>
+      <div class="zoom-divider" aria-hidden="true"></div>
+      <button class="zoom-btn" type="button" onclick="resetZoom()" aria-label="Visão completa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      </button>
+      <div class="zoom-divider" aria-hidden="true"></div>
+      <button class="zoom-btn red" type="button" onclick="centerTruck()" aria-label="Seguir caminhão">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <div class="zoom-readout" id="zoomReadout" aria-hidden="true">100%</div>
+
+    <div class="compass" aria-hidden="true">
+      <svg viewBox="0 0 52 52" width="52" height="52">
+        <circle cx="26" cy="26" r="22" fill="none" stroke="rgba(255,255,255,.1)" stroke-width=".5"/>
+        <circle cx="26" cy="26" r="16" fill="none" stroke="rgba(255,255,255,.06)" stroke-width=".5"/>
+        <polygon points="26,8 28.5,26 26,24 23.5,26" fill="#D81E2C"/>
+        <polygon points="26,44 28.5,26 26,28 23.5,26" fill="rgba(255,255,255,.3)"/>
+        <circle cx="26" cy="26" r="2" fill="#fff"/>
+        <text x="26" y="6" text-anchor="middle" fill="#D81E2C" font-size="7" font-weight="700" font-family="'JetBrains Mono'">N</text>
+      </svg>
+    </div>
+
+    <!-- AI Insights -->
+    <div class="ai-panel" aria-label="Insights inteligentes">
+      <div class="ai-head">
+        <div class="ai-title">
+          <div class="ai-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          Insights Nathan
+        </div>
+      </div>
+
+      <button class="ai-card" type="button" onclick="toast('check','Análise aplicada','Estratégia confirmada · rota mantida')">
+        <span class="tag tag-ok">✓ Recomendação</span>
+        <div class="ai-card-title">Manter rota atual</div>
+        <div class="ai-card-desc">Trânsito leve · 98% chance no prazo</div>
+      </button>
+
+      <button class="ai-card" type="button" onclick="toast('warn','Alerta meteorológico','Chuva fraca prevista em Caxias após 20h')">
+        <span class="tag tag-warn">⚠ Atenção</span>
+        <div class="ai-card-title">Chuva fraca em Caxias</div>
+        <div class="ai-card-desc">~20h · reduzir 8 km/h</div>
+      </button>
+
+      <button class="ai-card" type="button" onclick="toast('info','Reabastecimento','Posto Nathan parceiro · km 295')">
+        <span class="tag tag-info">💡 Otimização</span>
+        <div class="ai-card-title">Posto sugerido km 295</div>
+        <div class="ai-card-desc">Combustível 68% · economia R$ 84</div>
+      </button>
+    </div>
+
+    <!-- Mini Brasil -->
+    <div class="brasil-mini" aria-label="Visão Brasil">
+      <div class="bm-head">
+        <span class="bm-title">🇧🇷 Cobertura Nathan</span>
+        <span class="bm-route"><span class="dot-pulse" aria-hidden="true" style="color:var(--nathan-red-light)"></span>SC→RS</span>
+      </div>
+      <svg viewBox="0 0 170 190" style="display:block;width:100%;height:auto" aria-hidden="true">
+        <defs>
+          <filter id="mglow"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <g stroke="rgba(255,255,255,.12)" stroke-width=".5" fill="rgba(255,255,255,.02)">
+          <path d="M52,12 L72,8 L82,18 L78,32 L62,34 L50,28 Z"/>
+          <path d="M108,18 L122,16 L128,28 L122,38 L110,36 Z"/>
+          <path d="M18,32 L52,28 L60,38 L82,38 L88,54 L62,70 L34,68 L14,52 Z"/>
+          <path d="M82,38 L122,38 L132,54 L128,72 L98,74 L82,68 L78,54 Z"/>
+          <path d="M6,56 L26,54 L30,66 L14,68 Z"/>
+          <path d="M26,62 L48,60 L52,74 L34,76 Z"/>
+          <path d="M104,70 L120,72 L122,92 L112,98 L102,90 Z"/>
+          <path d="M126,52 L142,52 L146,72 L138,84 L128,80 L124,68 Z"/>
+          <path d="M132,72 L148,72 L154,90 L144,98 L132,90 Z"/>
+          <path d="M148,60 L160,62 L162,76 L154,82 L148,72 Z"/>
+          <path d="M158,68 L168,68 L168,76 L160,78 Z"/>
+          <path d="M156,76 L168,76 L168,84 L158,84 Z"/>
+          <path d="M144,82 L168,84 L168,92 L142,92 Z"/>
+          <path d="M152,92 L166,92 L166,98 L154,98 Z"/>
+          <path d="M148,98 L160,98 L160,104 L150,104 Z"/>
+          <path d="M114,92 L144,92 L150,106 L148,118 L130,120 L116,112 L108,100 Z"/>
+          <path d="M52,74 L98,74 L104,98 L90,108 L60,108 L48,92 Z"/>
+          <path d="M92,98 L114,100 L120,112 L114,124 L96,122 L90,110 Z"/>
+          <path d="M62,108 L96,108 L96,128 L80,138 L62,128 Z"/>
+          <path d="M96,120 L130,118 L138,134 L124,142 L100,140 L94,128 Z"/>
+          <path d="M134,128 L144,128 L142,140 L134,140 Z"/>
+          <path d="M118,140 L134,140 L132,150 L120,148 Z"/>
+          <path d="M88,134 L118,138 L120,150 L98,154 L84,146 Z"/>
+        </g>
+        <circle cx="108" cy="115" r="1.5" fill="rgba(255,255,255,.4)"/>
+        <path d="M82,148 L106,150 L108,160 L92,166 L78,160 Z" stroke="rgba(255,255,255,.3)" stroke-width=".7" fill="rgba(255,255,255,.06)"/>
+        <path d="M82,160 L108,162 L110,170 L86,172 Z" stroke="#D81E2C" stroke-width="1" fill="rgba(216,30,44,.22)" filter="url(#mglow)"/>
+        <path d="M76,168 L108,170 L106,186 L78,188 L70,178 Z" stroke="#22C55E" stroke-width="1" fill="rgba(34,197,94,.18)" filter="url(#mglow)"/>
+        <path d="M88,166 Q92,168 95,170" stroke="#D81E2C" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <path d="M95,170 Q98,175 100,180" stroke="rgba(255,255,255,.4)" stroke-width="1" fill="none" stroke-dasharray="2,2" stroke-linecap="round"/>
+        <circle cx="88" cy="166" r="2" fill="#D81E2C" stroke="#fff" stroke-width=".5"/>
+        <circle cx="95" cy="170" r="4" fill="rgba(216,30,44,.3)">
+          <animate attributeName="r" values="4;7;4" dur="2s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values=".6;0;.6" dur="2s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="95" cy="170" r="2.4" fill="#D81E2C" stroke="#fff" stroke-width=".7"/>
+        <circle cx="100" cy="180" r="2.2" fill="#22C55E" stroke="#fff" stroke-width=".5"/>
+        <text x="115" y="166" fill="#D81E2C" font-size="7" font-weight="700" font-family="'JetBrains Mono'">SC</text>
+        <text x="115" y="180" fill="#22C55E" font-size="7" font-weight="700" font-family="'JetBrains Mono'">RS</text>
+      </svg>
+      <div class="bm-legend">
+        <span class="bm-leg"><span class="bm-dot" style="background:#D81E2C"></span>27 estados</span>
+        <span class="bm-leg"><span class="bm-dot" style="background:#22C55E"></span>Em rota</span>
+      </div>
+    </div>
+
+    <div class="map-bottom">
+      <div class="mb-card">
+        <div class="mb-card-label">GPS</div>
+        <div class="mb-card-value">−28.51°<small>S</small></div>
+      </div>
+      <div class="mb-card">
+        <div class="mb-card-label">Velocidade</div>
+        <div class="mb-card-value" id="map-spd">87<small>km/h</small></div>
+      </div>
+      <div class="mb-card">
+        <div class="mb-card-label">Altitude</div>
+        <div class="mb-card-value">971<small>m</small></div>
+      </div>
+    </div>
+
+    <div class="scale-bar" aria-hidden="true">
+      <div class="scale-bar-rule"></div>
+      <span class="scale-bar-txt">50 KM</span>
+    </div>
+
+    <svg class="map-svg" id="mainMap" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mapa da rota Concórdia a Porto Alegre">
+      <defs>
+        <pattern id="dotgrid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r=".7" fill="rgba(255,255,255,.04)"/>
+        </pattern>
+        <pattern id="coordgrid" width="100" height="100" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="100" y2="0" stroke="rgba(255,255,255,.025)" stroke-width=".5"/>
+          <line x1="0" y1="0" x2="0" y2="100" stroke="rgba(255,255,255,.025)" stroke-width=".5"/>
+        </pattern>
+        <filter id="routeGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="8" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="truckGlow" x="-100%" y="-100%" width="300%" height="300%">
+          <feGaussianBlur stdDeviation="10" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <radialGradient id="bg" cx="50%" cy="40%" r="85%">
+          <stop offset="0%" stop-color="#0E1530"/>
+          <stop offset="50%" stop-color="#08090F"/>
+          <stop offset="100%" stop-color="#050507"/>
+        </radialGradient>
+        <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#D81E2C"/>
+          <stop offset="50%" stop-color="#FF3D4A"/>
+          <stop offset="100%" stop-color="#FF6B4A"/>
+        </linearGradient>
+        <radialGradient id="pulseR" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(216,30,44,.6)"/>
+          <stop offset="60%" stop-color="rgba(216,30,44,.15)"/>
+          <stop offset="100%" stop-color="rgba(216,30,44,0)"/>
+        </radialGradient>
+        <radialGradient id="pulseG" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(34,197,94,.55)"/>
+          <stop offset="60%" stop-color="rgba(34,197,94,.15)"/>
+          <stop offset="100%" stop-color="rgba(34,197,94,0)"/>
+        </radialGradient>
+        <radialGradient id="motion" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(255,255,255,1)"/>
+          <stop offset="50%" stop-color="rgba(255,100,80,.6)"/>
+          <stop offset="100%" stop-color="rgba(216,30,44,0)"/>
+        </radialGradient>
+      </defs>
+
+      <rect width="1000" height="800" fill="url(#bg)"/>
+
+      <g id="layer-terrain">
+        <path d="M40,60 Q200,40 380,55 T780,60 Q880,55 960,70 L960,200 Q800,210 620,210 T240,215 Q140,220 40,210 Z" fill="rgba(140,100,80,.06)"/>
+        <path d="M30,200 Q260,180 500,205 T960,210 L960,400 Q700,410 440,410 T30,415 Z" fill="rgba(100,140,110,.04)"/>
+        <path d="M20,400 Q320,400 620,410 T960,405 L960,750 L20,750 Z" fill="rgba(80,130,150,.03)"/>
+
+        <g fill="rgba(180,140,100,.15)" font-family="'JetBrains Mono'" font-size="11">
+          <text x="120" y="125">▲</text><text x="195" y="105">▲</text><text x="270" y="135">▲</text>
+          <text x="345" y="115">▲</text><text x="420" y="140">▲▲</text><text x="510" y="120">▲</text>
+          <text x="585" y="145">▲</text><text x="660" y="125">▲</text><text x="735" y="155">▲▲</text>
+        </g>
+        <text x="380" y="180" fill="rgba(255,255,255,.14)" font-size="11" font-family="'JetBrains Mono'" letter-spacing="3.5" font-weight="600">SERRA CATARINENSE</text>
+        <text x="380" y="395" fill="rgba(255,255,255,.14)" font-size="11" font-family="'JetBrains Mono'" letter-spacing="3.5" font-weight="600">SERRA GAÚCHA</text>
+
+        <path d="M-20,290 Q210,310 420,315 T760,318 Q860,328 1020,320" fill="none" stroke="rgba(0,180,220,.25)" stroke-width="2"/>
+        <text x="110" y="285" fill="rgba(0,200,240,.45)" font-size="9.5" font-style="italic" font-family="'Inter'">Rio Pelotas</text>
+        <path d="M-20,580 Q280,590 540,595 T820,600 Q900,605 1020,598" fill="none" stroke="rgba(0,180,220,.22)" stroke-width="1.8"/>
+        <text x="420" y="575" fill="rgba(0,200,240,.45)" font-size="9.5" font-style="italic" font-family="'Inter'">Rio Caí</text>
+
+        <ellipse cx="890" cy="730" rx="80" ry="32" fill="rgba(0,180,220,.1)" stroke="rgba(0,200,240,.3)" stroke-width="1"/>
+        <text x="870" y="733" fill="rgba(0,220,255,.5)" font-size="10" font-style="italic" font-family="'Inter'">Lagoa dos Patos</text>
+      </g>
+
+      <rect width="1000" height="800" fill="url(#coordgrid)" opacity=".5"/>
+      <rect width="1000" height="800" fill="url(#dotgrid)" opacity=".4"/>
+
+      <g fill="rgba(255,255,255,.18)" font-size="9" font-family="'JetBrains Mono'" font-weight="500">
+        <text x="8" y="105">27°S</text><text x="8" y="305">28°S</text>
+        <text x="8" y="505">29°S</text><text x="8" y="705">30°S</text>
+        <text x="105" y="790">52°W</text><text x="405" y="790">51°W</text><text x="705" y="790">50°W</text>
+      </g>
+
+      <text x="80" y="180" fill="rgba(255,255,255,.035)" font-size="130" font-weight="900" font-family="Inter" letter-spacing="-5">SC</text>
+      <text x="60" y="680" fill="rgba(255,255,255,.035)" font-size="180" font-weight="900" font-family="Inter" letter-spacing="-7">RS</text>
+
+      <line x1="0" y1="270" x2="1000" y2="270" stroke="rgba(255,255,255,.14)" stroke-width="1.3" stroke-dasharray="14,7"/>
+      <rect x="900" y="260" width="60" height="20" rx="4" fill="rgba(10,10,11,.95)" stroke="rgba(255,255,255,.2)" stroke-width=".8"/>
+      <text x="930" y="274" text-anchor="middle" fill="rgba(255,255,255,.75)" font-size="10" font-weight="700" font-family="'JetBrains Mono'">SC│RS</text>
+
+      <g id="layer-route">
+        <path d="M120,130 C260,100 410,135 540,200 C660,260 580,310 470,360" fill="none" stroke="#D81E2C" stroke-width="22" opacity=".08" filter="url(#routeGlow)"/>
+        <path d="M120,130 C260,100 410,135 540,200 C660,260 580,310 470,360" fill="none" stroke="#D81E2C" stroke-width="10" opacity=".18" filter="url(#routeGlow)"/>
+        <path d="M120,130 C260,100 410,135 540,200 C660,260 580,310 470,360" fill="none" stroke="url(#routeGrad)" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M120,130 C260,100 410,135 540,200 C660,260 580,310 470,360" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1" stroke-linecap="round"/>
+
+        <circle r="4" fill="url(#motion)" opacity=".9">
+          <animateMotion dur="5s" repeatCount="indefinite" path="M120,130 C260,100 410,135 540,200 C660,260 580,310 470,360"/>
+          <animate attributeName="opacity" values="0;1;1;0" dur="5s" repeatCount="indefinite"/>
+        </circle>
+        <circle r="3" fill="url(#motion)" opacity=".7">
+          <animateMotion dur="5s" repeatCount="indefinite" begin="1.6s" path="M120,130 C260,100 410,135 540,200 C660,260 580,310 470,360"/>
+          <animate attributeName="opacity" values="0;1;1;0" dur="5s" repeatCount="indefinite" begin="1.6s"/>
+        </circle>
+
+        <path d="M470,360 C430,420 560,460 600,510 C650,550 690,580 720,640 L750,720" fill="none" stroke="#5b7290" stroke-width="3" stroke-dasharray="12,10" stroke-linecap="round" opacity=".55">
+          <animate attributeName="stroke-dashoffset" values="0;-22" dur="1.5s" repeatCount="indefinite"/>
+        </path>
+
+        <g font-family="'JetBrains Mono'" font-size="9" font-weight="600">
+          <g transform="translate(220,108)">
+            <circle r="3.5" fill="#fff" stroke="#D81E2C" stroke-width="1.5"/>
+            <rect x="6" y="-7" width="42" height="14" rx="3" fill="rgba(10,10,11,.85)" stroke="rgba(216,30,44,.3)" stroke-width=".5"/>
+            <text x="27" y="2.5" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="8.5">50 km</text>
+          </g>
+          <g transform="translate(345,118)">
+            <circle r="3.5" fill="#fff" stroke="#D81E2C" stroke-width="1.5"/>
+            <rect x="6" y="-7" width="48" height="14" rx="3" fill="rgba(10,10,11,.85)" stroke="rgba(216,30,44,.3)" stroke-width=".5"/>
+            <text x="30" y="2.5" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="8.5">100 km</text>
+          </g>
+          <g transform="translate(465,170)">
+            <circle r="3.5" fill="#fff" stroke="#D81E2C" stroke-width="1.5"/>
+            <rect x="6" y="-7" width="48" height="14" rx="3" fill="rgba(10,10,11,.85)" stroke="rgba(216,30,44,.3)" stroke-width=".5"/>
+            <text x="30" y="2.5" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="8.5">150 km</text>
+          </g>
+          <g transform="translate(560,245)">
+            <circle r="3.5" fill="#fff" stroke="#D81E2C" stroke-width="1.5"/>
+            <rect x="6" y="-7" width="48" height="14" rx="3" fill="rgba(10,10,11,.85)" stroke="rgba(216,30,44,.3)" stroke-width=".5"/>
+            <text x="30" y="2.5" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="8.5">200 km</text>
+          </g>
+        </g>
+      </g>
+
+      <g id="layer-cities">
+        <g transform="translate(120,130)">
+          <circle r="22" fill="rgba(34,197,94,.1)"/>
+          <circle r="9" fill="#1e2d3e" stroke="#22C55E" stroke-width="2.5"/>
+          <circle r="4" fill="#22C55E"/>
+          <path d="M-2,0 L-.5,1.5 L2,-1.5" stroke="#1e2d3e" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <line x1="10" y1="-8" x2="38" y2="-32" stroke="rgba(34,197,94,.4)" stroke-width="1"/>
+          <rect x="38" y="-58" width="158" height="48" rx="9" fill="rgba(10,10,11,.96)" stroke="rgba(34,197,94,.6)" stroke-width="1.3"/>
+          <text x="48" y="-41" fill="#fff" font-size="13" font-weight="800" font-family="Inter">Concórdia/SC</text>
+          <text x="48" y="-27" fill="#22C55E" font-size="9.5" font-weight="700" font-family="'JetBrains Mono'">✓ SEDE NATHAN · 13:45</text>
+          <text x="48" y="-15" fill="rgba(255,255,255,.55)" font-size="9" font-family="'JetBrains Mono'">Origem · 73mil hab</text>
+        </g>
+
+        <g transform="translate(370,120)">
+          <circle r="6" fill="rgba(34,197,94,.1)"/>
+          <circle r="3.5" fill="#475569" stroke="#22C55E" stroke-width="1.5"/>
+          <text x="9" y="-4" fill="rgba(255,255,255,.7)" font-size="10.5" font-weight="600" font-family="'JetBrains Mono'">Curitibanos</text>
+          <text x="9" y="6" fill="rgba(34,197,94,.7)" font-size="8.5" font-family="'JetBrains Mono'">✓ 16:45</text>
+        </g>
+
+        <g transform="translate(540,200)">
+          <circle r="14" fill="rgba(34,197,94,.08)"/>
+          <circle r="8" fill="#1e2d3e" stroke="#22C55E" stroke-width="2"/>
+          <circle r="3" fill="#22C55E"/>
+          <line x1="10" y1="0" x2="32" y2="-12" stroke="rgba(34,197,94,.35)" stroke-width="1"/>
+          <rect x="32" y="-30" width="120" height="36" rx="7" fill="rgba(10,10,11,.95)" stroke="rgba(34,197,94,.5)" stroke-width="1.1"/>
+          <text x="40" y="-16" fill="#fff" font-size="12" font-weight="800" font-family="Inter">Lages/SC</text>
+          <text x="40" y="-3" fill="#22C55E" font-size="9" font-weight="600" font-family="'JetBrains Mono'">✓ Passou 17:33</text>
+        </g>
+
+        <g transform="translate(470,360)">
+          <circle r="80" fill="url(#pulseR)" opacity=".5">
+            <animate attributeName="r" values="80;120;80" dur="3s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values=".5;0;.5" dur="3s" repeatCount="indefinite"/>
+          </circle>
+          <circle r="55" fill="url(#pulseR)" opacity=".6">
+            <animate attributeName="r" values="55;85;55" dur="3s" repeatCount="indefinite" begin=".5s"/>
+            <animate attributeName="opacity" values=".6;0;.6" dur="3s" repeatCount="indefinite" begin=".5s"/>
+          </circle>
+          <circle r="36" fill="rgba(216,30,44,.2)">
+            <animate attributeName="r" values="36;52;36" dur="2.4s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values=".6;.2;.6" dur="2.4s" repeatCount="indefinite"/>
+          </circle>
+          <circle r="22" fill="rgba(216,30,44,.35)"/>
+          <circle r="14" fill="#D81E2C" stroke="#fff" stroke-width="2.5"/>
+          <circle r="6" fill="#fff"/>
+          <circle r="2.5" fill="#D81E2C"/>
+
+          <line x1="-100" y1="0" x2="-25" y2="0" stroke="rgba(216,30,44,.3)" stroke-width=".6" stroke-dasharray="3,3"/>
+          <line x1="25" y1="0" x2="100" y2="0" stroke="rgba(216,30,44,.3)" stroke-width=".6" stroke-dasharray="3,3"/>
+          <line x1="0" y1="-100" x2="0" y2="-25" stroke="rgba(216,30,44,.3)" stroke-width=".6" stroke-dasharray="3,3"/>
+          <line x1="0" y1="25" x2="0" y2="100" stroke="rgba(216,30,44,.3)" stroke-width=".6" stroke-dasharray="3,3"/>
+
+          <line x1="14" y1="-6" x2="50" y2="-50" stroke="rgba(216,30,44,.7)" stroke-width="1.2"/>
+          <circle cx="50" cy="-50" r="2.5" fill="#D81E2C"/>
+
+          <rect x="50" y="-95" width="218" height="68" rx="11" fill="rgba(10,10,11,.97)" stroke="#D81E2C" stroke-width="1.5"/>
+          <rect x="50" y="-95" width="218" height="18" rx="11" fill="rgba(216,30,44,.15)"/>
+          <rect x="50" y="-86" width="218" height="9" fill="rgba(216,30,44,.15)"/>
+
+          <circle cx="62" cy="-86" r="3.5" fill="#D81E2C">
+            <animate attributeName="opacity" values="1;.2;1" dur="1.5s" repeatCount="indefinite"/>
+          </circle>
+          <text x="71" y="-82" fill="#FF3D4A" font-size="9" font-weight="800" font-family="'JetBrains Mono'" letter-spacing="1.2">● CAMINHÃO NATHAN · AO VIVO</text>
+
+          <text x="60" y="-60" fill="#fff" font-size="15" font-weight="800" font-family="Inter">Vacaria/RS</text>
+          <text x="60" y="-46" fill="rgba(255,255,255,.55)" font-size="9" font-family="'JetBrains Mono'">📍 BR-116 · km 218 · 18:45</text>
+          <text x="60" y="-35" fill="rgba(255,255,255,.55)" font-size="9" font-family="'JetBrains Mono'">⚡ 87 km/h · ❄ −18.2°C · 32P</text>
+
+          <circle cx="255" cy="-50" r="3" fill="#22C55E">
+            <animate attributeName="opacity" values="1;.3;1" dur="1.5s" repeatCount="indefinite"/>
+          </circle>
+
+          <rect x="-58" y="22" width="116" height="20" rx="4" fill="rgba(10,10,11,.85)" stroke="rgba(216,30,44,.3)" stroke-width=".6"/>
+          <text x="0" y="36" text-anchor="middle" fill="rgba(255,255,255,.8)" font-size="9" font-family="'JetBrains Mono'" font-weight="500">−28.51° / −50.93°</text>
+        </g>
+
+        <g transform="translate(600,510)">
+          <circle r="14" fill="rgba(255,255,255,.04)"/>
+          <circle r="6" fill="#1e2d3e" stroke="#5b7290" stroke-width="1.8"/>
+          <text x="10" y="-3" fill="rgba(255,255,255,.7)" font-size="11" font-weight="700" font-family="Inter">Caxias do Sul</text>
+          <text x="10" y="9" fill="rgba(255,255,255,.4)" font-size="9" font-family="'JetBrains Mono'">~20:20</text>
+        </g>
+
+        <g transform="translate(700,650)">
+          <circle r="12" fill="rgba(255,255,255,.04)"/>
+          <circle r="5.5" fill="#1e2d3e" stroke="#5b7290" stroke-width="1.5"/>
+          <text x="10" y="-2" fill="rgba(255,255,255,.6)" font-size="10.5" font-weight="600" font-family="'JetBrains Mono'">Novo Hamburgo</text>
+          <text x="10" y="10" fill="rgba(255,255,255,.38)" font-size="8.5" font-family="'JetBrains Mono'">~21:05</text>
+        </g>
+
+        <g transform="translate(750,720)">
+          <circle r="65" fill="url(#pulseG)" opacity=".4">
+            <animate attributeName="r" values="65;95;65" dur="3.5s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values=".4;0;.4" dur="3.5s" repeatCount="indefinite"/>
+          </circle>
+          <circle r="42" fill="url(#pulseG)" opacity=".55">
+            <animate attributeName="r" values="42;62;42" dur="3.5s" repeatCount="indefinite" begin=".6s"/>
+            <animate attributeName="opacity" values=".55;0;.55" dur="3.5s" repeatCount="indefinite" begin=".6s"/>
+          </circle>
+          <circle r="28" fill="rgba(34,197,94,.22)"/>
+          <circle r="18" fill="rgba(34,197,94,.35)"/>
+          <circle r="12" fill="#22C55E" stroke="#fff" stroke-width="2.5"/>
+          <path d="M-3,-5 L-3,5 M-3,-5 L4,-3 L4,1 L-3,1" fill="none" stroke="#1e2d3e" stroke-width="1.5" stroke-linejoin="round"/>
+
+          <line x1="-10" y1="-8" x2="-50" y2="-50" stroke="rgba(34,197,94,.7)" stroke-width="1.2"/>
+          <circle cx="-50" cy="-50" r="2.5" fill="#22C55E"/>
+
+          <rect x="-235" y="-95" width="190" height="60" rx="11" fill="rgba(10,10,11,.97)" stroke="#22C55E" stroke-width="1.5"/>
+          <rect x="-235" y="-95" width="190" height="16" rx="11" fill="rgba(34,197,94,.12)"/>
+          <rect x="-235" y="-87" width="190" height="8" fill="rgba(34,197,94,.12)"/>
+
+          <text x="-226" y="-83" fill="#22C55E" font-size="9" font-weight="800" font-family="'JetBrains Mono'" letter-spacing="1.2">⚑ DESTINO · CD ANCHIETA</text>
+          <text x="-226" y="-62" fill="#fff" font-size="14" font-weight="800" font-family="Inter">Porto Alegre/RS</text>
+          <text x="-226" y="-49" fill="rgba(255,255,255,.55)" font-size="9" font-family="'JetBrains Mono'">🕐 ETA 21:33 · janela 21h–23h ✓</text>
+          <text x="-226" y="-38" fill="rgba(255,255,255,.55)" font-size="9" font-family="'JetBrains Mono'">🌧 19°C · cliente avisado</text>
+        </g>
+      </g>
+
+      <g transform="translate(470,360)" id="truckMarker">
+        <circle r="32" fill="rgba(216,30,44,.25)" filter="url(#truckGlow)">
+          <animate attributeName="r" values="32;42;32" dur="2s" repeatCount="indefinite"/>
+        </circle>
+        <g transform="rotate(135)">
+          <path d="M0,-32 L-6,-22 L0,-26 L6,-22 Z" fill="rgba(216,30,44,.9)" stroke="#fff" stroke-width="1"/>
+        </g>
+        <circle r="20" fill="#D81E2C" stroke="#fff" stroke-width="3"/>
+        <circle r="20" fill="none" stroke="rgba(255,255,255,.4)" stroke-width=".8"/>
+        <g transform="scale(.95)">
+          <rect x="-10" y="-5" width="13" height="9" rx="1.5" fill="#fff"/>
+          <rect x="3" y="-5" width="7" height="9" rx="1.2" fill="#fff"/>
+          <rect x="3.5" y="-4.5" width="3.5" height="4" rx=".6" fill="rgba(14,165,233,.7)"/>
+          <circle cx="-6" cy="6" r="2.8" fill="#1e2d3e" stroke="#fff" stroke-width=".9"/>
+          <circle cx="-1" cy="6" r="2.8" fill="#1e2d3e" stroke="#fff" stroke-width=".9"/>
+          <circle cx="6" cy="6" r="2.8" fill="#1e2d3e" stroke="#fff" stroke-width=".9"/>
+          <line x1="-8" y1="-3" x2="-8" y2="3" stroke="rgba(14,165,233,.6)" stroke-width="1"/>
+          <line x1="-5" y1="-3" x2="-5" y2="3" stroke="rgba(14,165,233,.6)" stroke-width="1"/>
+          <line x1="-2" y1="-3" x2="-2" y2="3" stroke="rgba(14,165,233,.6)" stroke-width="1"/>
+        </g>
+      </g>
+
+      <g transform="translate(390,170)">
+        <rect width="60" height="34" rx="6" fill="#1e3a8a" stroke="#3b82f6" stroke-width="1.2"/>
+        <text x="30" y="14" text-anchor="middle" fill="#93c5fd" font-size="8" font-weight="700" font-family="'JetBrains Mono'" letter-spacing="1.5">BR</text>
+        <line x1="13" y1="18" x2="47" y2="18" stroke="rgba(255,255,255,.25)" stroke-width=".5"/>
+        <text x="30" y="29" text-anchor="middle" fill="#fff" font-size="12" font-weight="800" font-family="'JetBrains Mono'">116</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- ──── SIDEBAR ──── -->
+  <aside class="sidebar" aria-label="Painel lateral">
+
+    <!-- Assistant -->
+    <section class="panel assistant" aria-label="Assistente Nathan">
+      <div class="ast-head">
+        <div class="ast-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div>
+          <div class="ast-title">Assistente Nathan</div>
+          <div class="ast-sub">Decisões inteligentes</div>
+        </div>
+      </div>
+
+      <div class="ast-msg">
+        Sua carga está <strong>14 km/h acima da média</strong> e mantém previsão de entrega.
+        Quer que eu avise o CD Anchieta sobre chegada antecipada?
+      </div>
+
+      <div class="ast-options">
+        <button class="ast-opt primary" type="button" onclick="toast('check','CD avisado','Notificação enviada ao CD Anchieta')">
+          ✓ Sim, avisar o CD
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button class="ast-opt" type="button" onclick="toast('info','Plano mantido','Aguardando confirmação manual')">
+          Manter como está
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button class="ast-opt" type="button" onclick="toast('check','Analisando rotas','Buscando alternativas RS-122 e BR-470…')">
+          Ver rotas alternativas
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Driver -->
+    <section class="panel" aria-label="Motorista e veículo">
+      <div class="panel-head">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/></svg>
+          Motorista Nathan
+        </div>
+        <div class="driver-rating">
+          <div class="dr-value">★ 4.9</div>
+          <div class="dr-sub">412 viagens</div>
+        </div>
+      </div>
+
+      <div class="driver-card">
+        <div class="driver-avatar">
+          JC
+          <div class="driver-online" aria-label="Online"></div>
+        </div>
+        <div class="driver-info">
+          <div class="driver-name">João Carlos M.</div>
+          <div class="driver-meta">8 anos · CNH E · Concórdia/SC</div>
+        </div>
+      </div>
+
+      <div class="contact-row">
+        <a class="contact-btn wa" href="https://wa.me/5549999990000" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp do motorista">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4l-2-1c-.3-.1-.5-.2-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4-.1-.5l-1-2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4zM12 22c-1.8 0-3.6-.5-5-1.4L3 22l1.4-3.8c-1-1.5-1.5-3.2-1.5-5.1C2.9 7.5 7 3.5 12 3.5s9.1 4 9.1 9c0 5.5-4 9.5-9.1 9.5z"/></svg>
+          WhatsApp
+        </a>
+        <a class="contact-btn" href="tel:+554934410000" aria-label="Ligar para central">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+          Central
+        </a>
+      </div>
+
+      <div class="vehicle-grid">
+        <div class="vg-cell"><div class="vg-label">Placa</div><div class="vg-value">QHN-2A47</div></div>
+        <div class="vg-cell"><div class="vg-label">Veículo</div><div class="vg-value">Scania R450</div></div>
+        <div class="vg-cell"><div class="vg-label">Frota</div><div class="vg-value">Refrig. 32P</div></div>
+        <div class="vg-cell"><div class="vg-label">Capacidade</div><div class="vg-value">27t · 32 pal.</div></div>
+      </div>
+    </section>
+
+    <!-- Temperature -->
+    <section class="panel" aria-label="Cadeia do frio">
+      <div class="panel-head">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 14.76V3.5a2.5 2.5 0 00-5 0v11.26a4.5 4.5 0 105 0z"/></svg>
+          Cadeia do frio
+        </div>
+        <button class="panel-btn" type="button" onclick="downloadDoc('Log de temperatura')">EXPORTAR</button>
+      </div>
+
+      <div class="thermo">
+        <div class="thermo-tube" aria-hidden="true">
+          <div class="thermo-fill" id="thermoFill"></div>
+          <div class="thermo-bulb"></div>
+        </div>
+        <div class="thermo-read">
+          <div class="thermo-big" id="thermoBig">−18.2<span class="thermo-sym">°C</span></div>
+          <div class="thermo-status">
+            <span class="dot-pulse" style="color:var(--ok);width:5px;height:5px" aria-hidden="true"></span>
+            Dentro da faixa
+          </div>
+          <div class="thermo-range">Contratada: −20°C a −16°C</div>
+        </div>
+      </div>
+
+      <div class="thermo-chart">
+        <div class="tc-head">
+          <span class="tc-label">Últimas 5 horas</span>
+          <div class="tc-pts">
+            <span class="tc-pt">Min −19.4</span>
+            <span class="tc-pt" style="color:var(--cold);background:rgba(14,165,233,.1)">−18.2</span>
+            <span class="tc-pt">Max −17.1</span>
+          </div>
+        </div>
+        <svg class="tc-svg" viewBox="0 0 280 50" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="tcGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="rgba(14,165,233,.4)"/>
+              <stop offset="100%" stop-color="rgba(14,165,233,0)"/>
+            </linearGradient>
+          </defs>
+          <line x1="0" y1="15" x2="280" y2="15" stroke="rgba(34,197,94,.2)" stroke-width=".5" stroke-dasharray="2,3"/>
+          <line x1="0" y1="35" x2="280" y2="35" stroke="rgba(34,197,94,.2)" stroke-width=".5" stroke-dasharray="2,3"/>
+          <path d="M0,28 L20,26 L40,29 L60,25 L80,27 L100,24 L120,28 L140,26 L160,25 L180,27 L200,24 L220,26 L240,25 L260,27 L280,26 L280,50 L0,50 Z" fill="url(#tcGrad)"/>
+          <polyline points="0,28 20,26 40,29 60,25 80,27 100,24 120,28 140,26 160,25 180,27 200,24 220,26 240,25 260,27 280,26" fill="none" stroke="#0EA5E9" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="280" cy="26" r="3" fill="#0EA5E9"/>
+          <circle cx="280" cy="26" r="6" fill="none" stroke="#0EA5E9" stroke-width="1" opacity=".5">
+            <animate attributeName="r" values="3;9;3" dur="2s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values=".5;0;.5" dur="2s" repeatCount="indefinite"/>
+          </circle>
+        </svg>
+        <div class="tc-axis">
+          <span>14h</span><span>15h</span><span>16h</span><span>17h</span><span>18h</span><span style="color:var(--cold)">agora</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sensors -->
+    <section class="panel" aria-label="Sensores IoT">
+      <div class="panel-head">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          Sensores IoT
+        </div>
+        <span style="font-family:var(--f-mono);font-size:9.5px;color:var(--ok);font-weight:700;letter-spacing:.12em" aria-live="polite">8/8 ONLINE</span>
+      </div>
+
+      <div class="sensors">
+        <button class="sensor" type="button" onclick="toast('signal','GPS Premium','12 satélites · HDOP 0.8 · ±1.5m')">
+          <div class="sn-head"><svg class="sn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12.55a11 11 0 0114 0"/><path d="M8.53 16.11a6 6 0 016.95 0"/></svg><div class="sn-dot" aria-label="Online"></div></div>
+          <div class="sn-label">GPS</div>
+          <div class="sn-value">12<small>sat</small></div>
+          <div class="sn-bar"><div class="sn-bar-fill" style="width:100%"></div></div>
+        </button>
+        <button class="sensor" type="button" onclick="toast('battery','Bateria','94% · autonomia 36h')">
+          <div class="sn-head"><svg class="sn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="6" width="18" height="12" rx="2"/></svg><div class="sn-dot"></div></div>
+          <div class="sn-label">Bateria</div>
+          <div class="sn-value">94<small>%</small></div>
+          <div class="sn-bar"><div class="sn-bar-fill" style="width:94%"></div></div>
+        </button>
+        <button class="sensor" type="button" onclick="toast('engine','Motor','87°C · 1850 RPM · OK')">
+          <div class="sn-head"><svg class="sn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><div class="sn-dot"></div></div>
+          <div class="sn-label">Motor</div>
+          <div class="sn-value">87<small>°C</small></div>
+          <div class="sn-bar"><div class="sn-bar-fill" style="width:65%"></div></div>
+        </button>
+        <button class="sensor" type="button" onclick="toast('fuel','Combustível','68% · 320 km autonomia')">
+          <div class="sn-head"><svg class="sn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 18l9-13 9 13H3z"/></svg><div class="sn-dot warn"></div></div>
+          <div class="sn-label">Combustível</div>
+          <div class="sn-value">68<small>%</small></div>
+          <div class="sn-bar"><div class="sn-bar-fill" style="width:68%;background:linear-gradient(90deg,var(--warn),var(--cold))"></div></div>
+        </button>
+        <button class="sensor" type="button" onclick="toast('thermo','Compressor','ON · funcionamento contínuo')">
+          <div class="sn-head"><svg class="sn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 10v6"/></svg><div class="sn-dot"></div></div>
+          <div class="sn-label">Compressor</div>
+          <div class="sn-value">ON<small>·OK</small></div>
+          <div class="sn-bar"><div class="sn-bar-fill" style="width:100%"></div></div>
+        </button>
+        <button class="sensor" type="button" onclick="toast('shield','Lacre eletrônico','#44871 íntegro · verificado a cada 30s')">
+          <div class="sn-head"><svg class="sn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><div class="sn-dot"></div></div>
+          <div class="sn-label">Lacre</div>
+          <div class="sn-value">OK<small>#44871</small></div>
+          <div class="sn-bar"><div class="sn-bar-fill" style="width:100%"></div></div>
+        </button>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     BOTTOM
+     ════════════════════════════════════════════════════════════════ -->
+<div class="bottom fadein" style="animation-delay:.2s">
+
+  <!-- Timeline -->
+  <section class="panel" aria-label="Histórico da operação">
+    <div class="panel-head">
+      <div class="panel-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Histórico da operação
+      </div>
+      <span style="font-family:var(--f-mono);font-size:9.5px;color:var(--ok);font-weight:700;letter-spacing:.12em">AO VIVO</span>
+    </div>
+
+    <ol class="timeline" style="list-style:none">
+      <li class="tl-event done">
+        <div class="tl-time">10 MAI <span class="badge">13:45</span></div>
+        <div class="tl-title">Carga coletada e conferida</div>
+        <div class="tl-desc">Concórdia/SC · sede Nathan <small>32/32 pallets · lacre #44871</small></div>
+      </li>
+      <li class="tl-event done">
+        <div class="tl-time">10 MAI <span class="badge">14:12</span></div>
+        <div class="tl-title">CT-e emitido · embarque OK</div>
+        <div class="tl-desc">Temperatura inicial −19.1°C · cadeia ativa</div>
+      </li>
+      <li class="tl-event done">
+        <div class="tl-time">10 MAI <span class="badge">17:33</span></div>
+        <div class="tl-title">Passagem por Lages/SC</div>
+        <div class="tl-desc">Posto de controle · sem ocorrências <small>−18.9°C</small></div>
+      </li>
+      <li class="tl-event now">
+        <div class="tl-time">AGORA <span class="badge">18:45</span></div>
+        <div class="tl-title">Em trânsito · BR-116 km 218</div>
+        <div class="tl-desc">Vacaria/RS · 87 km/h · previsão mantida</div>
+      </li>
+      <li class="tl-event">
+        <div class="tl-time">10 MAI <span class="badge">~20:20</span></div>
+        <div class="tl-title">Caxias do Sul/RS</div>
+        <div class="tl-desc">Saída prevista 20:55</div>
+      </li>
+      <li class="tl-event">
+        <div class="tl-time">10 MAI <span class="badge">~21:33</span></div>
+        <div class="tl-title">Descarga e canhoto digital</div>
+        <div class="tl-desc">CT-e enviado ao financeiro</div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- Cargo -->
+  <section class="panel" aria-label="Detalhes da carga">
+    <div class="panel-head">
+      <div class="panel-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+        Detalhes da carga
+      </div>
+    </div>
+
+    <div class="cargo-stats">
+      <div class="cs-cell">
+        <div class="cs-ico" style="color:var(--cold)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 00-5 0v11.26a4.5 4.5 0 105 0z"/></svg></div>
+        <div class="cs-label">Tipo</div>
+        <div class="cs-value" style="font-size:14px">Congelado</div>
+      </div>
+      <div class="cs-cell">
+        <div class="cs-ico" style="color:var(--warn)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18l9-13 9 13H3z"/></svg></div>
+        <div class="cs-label">Peso</div>
+        <div class="cs-value">26.840<small>kg</small></div>
+      </div>
+      <div class="cs-cell">
+        <div class="cs-ico" style="color:var(--ok)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>
+        <div class="cs-label">Pallets</div>
+        <div class="cs-value">32<small>/32</small></div>
+      </div>
+      <div class="cs-cell">
+        <div class="cs-ico" style="color:var(--nathan-red-light)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div>
+        <div class="cs-label">Volumes</div>
+        <div class="cs-value">1.408<small>cxs</small></div>
+      </div>
+    </div>
+
+    <div class="cargo-rows">
+      <div class="cr-row"><span class="cr-key">NF-e</span><span class="cr-value">048290/2026</span></div>
+      <div class="cr-row"><span class="cr-key">Lacre</span><span class="cr-value">#44871 íntegro</span></div>
+      <div class="cr-row"><span class="cr-key">Seguro</span><span class="cr-value ok">R$ 320.000 ✓</span></div>
+      <div class="cr-row"><span class="cr-key">Risco</span><span class="cr-value ok">Monitorado ✓</span></div>
+      <div class="cr-row"><span class="cr-key">Temp. coleta</span><span class="cr-value cold">−19,1°C</span></div>
+    </div>
+  </section>
+
+  <!-- Documents -->
+  <section class="panel" aria-label="Documentos">
+    <div class="panel-head">
+      <div class="panel-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+        Documentos
+      </div>
+    </div>
+
+    <div class="docs">
+      <button class="doc" type="button" onclick="downloadDoc('CT-e Conhecimento')">
+        <div class="doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg></div>
+        <div class="doc-info"><div class="doc-name">CT-e Conhecimento</div><div class="doc-meta"><strong>PDF</strong> · 240 KB · 14:12</div></div>
+        <div class="doc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </button>
+      <button class="doc" type="button" onclick="downloadDoc('NF-e 048290')">
+        <div class="doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>
+        <div class="doc-info"><div class="doc-name">NF-e 048290</div><div class="doc-meta"><strong>XML</strong> · 18 KB · DANFE</div></div>
+        <div class="doc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </button>
+      <button class="doc" type="button" onclick="downloadDoc('MDF-e Manifesto')">
+        <div class="doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+        <div class="doc-info"><div class="doc-name">MDF-e Manifesto</div><div class="doc-meta"><strong>PDF</strong> · 156 KB</div></div>
+        <div class="doc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </button>
+      <button class="doc" type="button" onclick="downloadDoc('Apólice de Seguro')">
+        <div class="doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="doc-info"><div class="doc-name">Apólice de Seguro</div><div class="doc-meta"><strong>PDF</strong> · 89 KB · R$ 320.000</div></div>
+        <div class="doc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </button>
+      <button class="doc" type="button" onclick="downloadDoc('Log de temperatura')">
+        <div class="doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div>
+        <div class="doc-info"><div class="doc-name">Log de Temperatura</div><div class="doc-meta"><strong>CSV</strong> · 8 KB · 312 leituras</div></div>
+        <div class="doc-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </button>
+    </div>
+  </section>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     ACTIONS
+     ════════════════════════════════════════════════════════════════ -->
+<div class="actions fadein" style="animation-delay:.24s">
+  <a href="https://wa.me/5549999990000" class="action primary" target="_blank" rel="noopener noreferrer">
+    <div class="act-head">
+      <span class="act-num">001</span>
+      <div class="act-ico">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4l-2-1c-.3-.1-.5-.2-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4-.1-.5l-1-2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4zM12 22c-1.8 0-3.6-.5-5-1.4L3 22l1.4-3.8c-1-1.5-1.5-3.2-1.5-5.1C2.9 7.5 7 3.5 12 3.5s9.1 4 9.1 9c0 5.5-4 9.5-9.1 9.5z"/></svg>
+      </div>
+    </div>
+    <div class="act-title">Falar com motorista</div>
+    <div class="act-desc">WhatsApp direto · João Carlos</div>
+  </a>
+
+  <button class="action" type="button" onclick="toast('check','Cliente notificado','Marfrig recebeu update de chegada')">
+    <div class="act-head">
+      <span class="act-num">002</span>
+      <div class="act-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      </div>
+    </div>
+    <div class="act-title">Atualizar cliente</div>
+    <div class="act-desc">Enviar status ao CD Anchieta</div>
+  </button>
+
+  <button class="action" type="button" onclick="downloadDoc('CT-e Conhecimento')">
+    <div class="act-head">
+      <span class="act-num">003</span>
+      <div class="act-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </div>
+    </div>
+    <div class="act-title">Baixar CT-e</div>
+    <div class="act-desc">PDF · 240KB · 14:12</div>
+  </button>
+
+  <button class="action" type="button" onclick="copyLink()">
+    <div class="act-head">
+      <span class="act-num">004</span>
+      <div class="act-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      </div>
+    </div>
+    <div class="act-title">Compartilhar</div>
+    <div class="act-desc">Link público de rastreio</div>
+  </button>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     FOOTER
+     ════════════════════════════════════════════════════════════════ -->
+<footer class="fadein" style="animation-delay:.27s">
+  <div class="foot-cluster">
+    <span class="foot-brand">EXPRESSO NATHAN <em>track</em></span>
+    <span class="foot-meta">© 2026 · Concórdia/SC</span>
+  </div>
+  <div class="foot-cluster">
+    <span class="foot-meta">(49) 3441-0000</span>
+    <span class="foot-status"><span class="dot-pulse" aria-hidden="true"></span>Operação 24/7</span>
+  </div>
+</footer>
+
+</div>
+
+<script>
+'use strict';
+
+/* ════════════════════════════════════════════════════════════════════
+   STATE MANAGEMENT · Singleton pattern with defensive defaults
+   ════════════════════════════════════════════════════════════════════ */
+const state = {
+  countdown:{h:2,m:47,s:33,total:2*3600+47*60+33},
+  speed:87,
+  temp:-18.2,
+  lastSync:0,
+  zoom:{x:0,y:0,w:1000,h:800},
+  baseVB:Object.freeze({x:0,y:0,w:1000,h:800}),
+  truckPos:Object.freeze({x:470,y:360})
+};
+
+/* ════════════════════════════════════════════════════════════════════
+   UTILITIES · Defensive helpers
+   ════════════════════════════════════════════════════════════════════ */
+const $ = (id)=>document.getElementById(id);
+const pad = (n)=>String(Math.max(0,n|0)).padStart(2,'0');
+const clamp = (n,min,max)=>Math.min(Math.max(n,min),max);
+
+function setText(id,value){
+  const el = $(id);
+  if(el) el.textContent = value;
+}
+
+function setHTML(id,value){
+  const el = $(id);
+  if(el) el.innerHTML = value;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   COUNTDOWN · RAF-based for precision
+   ════════════════════════════════════════════════════════════════════ */
+function tickCountdown(){
+  if(state.countdown.total<=0) return;
+  state.countdown.total--;
+  setText('cd-h',pad(Math.floor(state.countdown.total/3600)));
+  setText('cd-m',pad(Math.floor((state.countdown.total%3600)/60)));
+  setText('cd-s',pad(state.countdown.total%60));
+}
+setInterval(tickCountdown,1000);
+
+/* ════════════════════════════════════════════════════════════════════
+   TELEMETRY SIMULATION
+   ════════════════════════════════════════════════════════════════════ */
+function updateSpeed(){
+  state.speed = clamp(state.speed + (Math.random()-.46)*7, 62, 108);
+  const v = Math.round(state.speed);
+  setHTML('hero-spd', `${v}<small>km/h</small>`);
+  setHTML('map-spd', `${v}<small>km/h</small>`);
+  setText('db-spd', `${v} km/h`);
+}
+setInterval(updateSpeed,3800);
+
+function updateTemp(){
+  state.temp = clamp(state.temp + (Math.random()-.5)*.28, -20.2, -15.8);
+  const t = state.temp.toFixed(1);
+  setHTML('thermoBig', `${t.replace('-','−')}<span class="thermo-sym">°C</span>`);
+  setText('db-temp', `${t.replace('-','−')}°C`);
+  const fillEl = $('thermoFill');
+  if(fillEl){
+    const ratio = (state.temp - (-20.2)) / 4.4;
+    fillEl.style.height = `${36 + ratio * 56}px`;
+  }
+}
+setInterval(updateTemp,5200);
+
+/* ════════════════════════════════════════════════════════════════════
+   TOAST SYSTEM
+   ════════════════════════════════════════════════════════════════════ */
+const ICONS = Object.freeze({
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15A9 9 0 113.51 9"/></svg>',
+  download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  speed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  thermo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 00-5 0v11.26a4.5 4.5 0 105 0z"/></svg>',
+  signal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0114 0"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  battery:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="6" width="18" height="12" rx="2"/></svg>',
+  engine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>',
+  fuel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18l9-13 9 13H3z"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/></svg>',
+  zoom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/></svg>'
+});
+
+function toast(iconKey,title,msg){
+  const wrap = $('toastWrap');
+  if(!wrap) return;
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.setAttribute('role','status');
+  const ico = ICONS[iconKey] || ICONS.check;
+  el.innerHTML = `<div class="t-ico">${ico}</div><div class="t-body"><div class="t-title"></div><div class="t-msg"></div></div>`;
+  el.querySelector('.t-title').textContent = title;
+  el.querySelector('.t-msg').textContent = msg;
+  wrap.appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
+  setTimeout(()=>{
+    el.classList.add('hide');
+    setTimeout(()=>el.remove(),400);
+  },4500);
+}
+
+/* Auto-cycle insights */
+const autoToasts = [
+  ['pin','Caminhão Nathan','BR-116 km 218 · Vacaria/RS · sem ocorrências'],
+  ['thermo','Cadeia do frio','5h32min dentro da faixa contratada'],
+  ['shield','Rota segura','Gerenciamento de risco ativo · 0 desvios'],
+  ['signal','GPS Nathan','12 satélites · precisão de 1.5m']
+];
+let toastIdx = 0;
+setTimeout(()=>{
+  toast(...autoToasts[toastIdx]);
+  toastIdx = (toastIdx+1) % autoToasts.length;
+  setInterval(()=>{
+    toast(...autoToasts[toastIdx]);
+    toastIdx = (toastIdx+1) % autoToasts.length;
+  },22000);
+},3000);
+
+/* ════════════════════════════════════════════════════════════════════
+   ACTIONS · Public API
+   ════════════════════════════════════════════════════════════════════ */
+function copyLink(){
+  const url = 'https://expressonathan.com.br/rastreio/NTX-2026-04829';
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(url).then(
+      ()=>toast('check','Link copiado',url),
+      ()=>toast('warn','Falha ao copiar','Copie manualmente: '+url)
+    );
+  } else {
+    toast('info','Link de rastreio',url);
+  }
+}
+
+function downloadDoc(name){
+  toast('download','Download iniciado',`${name} · Expresso Nathan`);
+}
+
+function toggleAlerts(){
+  toast('bell','Alertas Nathan','Você será notificado em cada checkpoint');
+}
+
+function refreshData(){
+  toast('refresh','Dados sincronizados','Última atualização há 0 segundos');
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   MAP · Zoom & Layer control
+   ════════════════════════════════════════════════════════════════════ */
+const mapEl = $('mainMap');
+const zoomReadout = $('zoomReadout');
+let zoomTimer;
+
+function applyViewBox(){
+  if(!mapEl) return;
+  const {x,y,w,h} = state.zoom;
+  mapEl.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+  const pct = Math.round(state.baseVB.w / w * 100);
+  if(zoomReadout){
+    zoomReadout.textContent = `${pct}%`;
+    zoomReadout.style.opacity = '1';
+    clearTimeout(zoomTimer);
+    zoomTimer = setTimeout(()=>zoomReadout.style.opacity='0',1500);
+  }
+}
+
+function zoom(factor){
+  const minW = 200, maxW = 1600;
+  const newW = clamp(state.zoom.w / factor, minW, maxW);
+  const newH = newW * (state.baseVB.h / state.baseVB.w);
+  const cx = state.zoom.x + state.zoom.w/2;
+  const cy = state.zoom.y + state.zoom.h/2;
+  state.zoom = {x:cx-newW/2, y:cy-newH/2, w:newW, h:newH};
+  applyViewBox();
+}
+
+function resetZoom(){
+  state.zoom = {...state.baseVB};
+  applyViewBox();
+  toast('zoom','Visão completa','Zoom resetado para visão geral');
+}
+
+function centerTruck(){
+  const newW = 400, newH = newW * (state.baseVB.h / state.baseVB.w);
+  state.zoom = {
+    x: state.truckPos.x - newW/2,
+    y: state.truckPos.y - newH/2,
+    w: newW,
+    h: newH
+  };
+  applyViewBox();
+  toast('pin','Centralizado','Seguindo caminhão Nathan em Vacaria/RS');
+}
+
+function setLayer(btn,layer){
+  document.querySelectorAll('.tab').forEach(b=>{
+    b.classList.remove('active');
+    b.setAttribute('aria-selected','false');
+  });
+  btn.classList.add('active');
+  btn.setAttribute('aria-selected','true');
+
+  const terrain = $('layer-terrain');
+  const route = $('layer-route');
+  const cities = $('layer-cities');
+
+  [terrain,route,cities].forEach(g=>{ if(g) g.style.display=''; });
+
+  if(layer==='route'){
+    if(terrain) terrain.style.display='none';
+    if(cities) cities.style.display='none';
+  } else if(layer==='cities'){
+    if(terrain) terrain.style.display='none';
+    if(route) route.style.display='none';
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   COMMAND PALETTE · ⌘K
+   ════════════════════════════════════════════════════════════════════ */
+const COMMANDS = [
+  {section:'Operação',items:[
+    {ico:'pin',name:'Seguir caminhão',desc:'Centralizar em Vacaria/RS',action:centerTruck},
+    {ico:'check',name:'Atualizar cliente',desc:'Notificar Marfrig sobre status',action:()=>toast('refresh','Cliente notificado','Marfrig recebeu update')},
+    {ico:'zoom',name:'Visão completa',desc:'Resetar zoom do mapa',action:resetZoom}
+  ]},
+  {section:'Comunicação',items:[
+    {ico:'check',name:'WhatsApp motorista',desc:'João Carlos · +55 49 99999-0000',action:()=>window.open('https://wa.me/5549999990000','_blank','noopener')},
+    {ico:'check',name:'Ligar para central',desc:'(49) 3441-0000',action:()=>window.location.href='tel:+554934410000'},
+    {ico:'bell',name:'Configurar alertas',desc:'Notificações de chegada',action:toggleAlerts}
+  ]},
+  {section:'Documentos',items:[
+    {ico:'download',name:'Baixar CT-e',desc:'PDF · 240 KB',action:()=>downloadDoc('CT-e')},
+    {ico:'download',name:'Baixar NF-e',desc:'XML · 18 KB',action:()=>downloadDoc('NF-e')},
+    {ico:'download',name:'Log de temperatura',desc:'CSV · 8 KB · 312 leituras',action:()=>downloadDoc('Log temperatura')}
+  ]}
+];
+
+let cmdkSelected = 0;
+let flatCommands = [];
+
+function renderCmdK(filter=''){
+  const results = $('cmdkResults');
+  if(!results) return;
+  results.innerHTML = '';
+  flatCommands = [];
+
+  const q = filter.toLowerCase().trim();
+
+  COMMANDS.forEach(group=>{
+    const filtered = group.items.filter(i =>
+      !q ||
+      i.name.toLowerCase().includes(q) ||
+      i.desc.toLowerCase().includes(q)
+    );
+
+    if(!filtered.length) return;
+
+    const sectionEl = document.createElement('div');
+    sectionEl.className = 'cmdk-section';
+    sectionEl.textContent = group.section;
+    results.appendChild(sectionEl);
+
+    filtered.forEach(item=>{
+      const el = document.createElement('div');
+      el.className = 'cmdk-item';
+      el.setAttribute('role','option');
+      el.setAttribute('tabindex','-1');
+
+      const icoEl = document.createElement('div');
+      icoEl.className = 'cmdk-item-ico';
+      icoEl.innerHTML = ICONS[item.ico] || ICONS.check;
+
+      const textEl = document.createElement('div');
+      textEl.className = 'cmdk-item-text';
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'cmdk-item-name';
+      nameEl.textContent = item.name;
+
+      const descEl = document.createElement('div');
+      descEl.className = 'cmdk-item-desc';
+      descEl.textContent = item.desc;
+
+      textEl.appendChild(nameEl);
+      textEl.appendChild(descEl);
+      el.appendChild(icoEl);
+      el.appendChild(textEl);
+
+      el.addEventListener('click', ()=>{
+        item.action();
+        closeCmdK();
+      });
+
+      results.appendChild(el);
+      flatCommands.push({el, action:item.action});
+    });
+  });
+
+  if(flatCommands.length===0){
+    const empty = document.createElement('div');
+    empty.className = 'cmdk-empty';
+    empty.textContent = 'Nenhum resultado encontrado';
+    results.appendChild(empty);
+  }
+
+  cmdkSelected = 0;
+  highlightCmdK();
+}
+
+function highlightCmdK(){
+  flatCommands.forEach((c,i)=>{
+    c.el.classList.toggle('selected', i===cmdkSelected);
+    c.el.setAttribute('aria-selected', i===cmdkSelected ? 'true' : 'false');
+  });
+  if(flatCommands[cmdkSelected]){
+    flatCommands[cmdkSelected].el.scrollIntoView({block:'nearest',behavior:'smooth'});
+  }
+}
+
+function openCmdK(){
+  const overlay = $('cmdkOverlay');
+  const input = $('cmdkInput');
+  if(!overlay || !input) return;
+  overlay.classList.add('show');
+  setTimeout(()=>input.focus(),50);
+  input.value = '';
+  renderCmdK('');
+}
+
+function closeCmdK(){
+  const overlay = $('cmdkOverlay');
+  if(overlay) overlay.classList.remove('show');
+}
+
+/* CMDK event listeners */
+const cmdkInput = $('cmdkInput');
+const cmdkOverlay = $('cmdkOverlay');
+
+if(cmdkInput){
+  cmdkInput.addEventListener('input', e=>renderCmdK(e.target.value));
+}
+
+if(cmdkOverlay){
+  cmdkOverlay.addEventListener('click', e=>{
+    if(e.target.id==='cmdkOverlay') closeCmdK();
+  });
+}
+
+document.addEventListener('keydown', e=>{
+  // ⌘K / Ctrl+K
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k'){
+    e.preventDefault();
+    openCmdK();
+    return;
+  }
+
+  // ESC closes
+  if(e.key==='Escape'){
+    closeCmdK();
+    return;
+  }
+
+  // Navigation inside cmdk
+  if(cmdkOverlay?.classList.contains('show') && flatCommands.length){
+    if(e.key==='ArrowDown'){
+      e.preventDefault();
+      cmdkSelected = Math.min(flatCommands.length-1, cmdkSelected+1);
+      highlightCmdK();
+    } else if(e.key==='ArrowUp'){
+      e.preventDefault();
+      cmdkSelected = Math.max(0, cmdkSelected-1);
+      highlightCmdK();
+    } else if(e.key==='Enter'){
+      e.preventDefault();
+      const selected = flatCommands[cmdkSelected];
+      if(selected){
+        selected.action();
+        closeCmdK();
+      }
+    }
+  }
+});
+
+/* ════════════════════════════════════════════════════════════════════
+   PUBLIC API · expose for inline handlers
+   ════════════════════════════════════════════════════════════════════ */
+window.copyLink = copyLink;
+window.downloadDoc = downloadDoc;
+window.toggleAlerts = toggleAlerts;
+window.refreshData = refreshData;
+window.toast = toast;
+window.zoom = zoom;
+window.resetZoom = resetZoom;
+window.centerTruck = centerTruck;
+window.setLayer = setLayer;
+window.openCmdK = openCmdK;
+window.closeCmdK = closeCmdK;
+</script>
+</body>
+</html>
